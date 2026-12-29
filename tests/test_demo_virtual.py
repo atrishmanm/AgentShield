@@ -19,7 +19,6 @@ from agentshield.demo.virtual_system import (
     format_command,
     normalize_arguments,
     parse_command,
-    plan_tool_call,
     route_command,
     run_demo_agent,
     run_self_test,
@@ -318,8 +317,7 @@ def test_self_test_suite_passes_on_default_policy(service):
     assert all(c["event_id"] for c in res["checks"])
 
 
-# --------------------------------------------------------------------------- LLM planner
-
+# --------------------------------------------------------------------------- LLM agent (simulated)
 
 class FakeRouter:
     def __init__(self, replies: list[Any]):
@@ -327,52 +325,38 @@ class FakeRouter:
         self.calls: list[list[dict[str, str]]] = []
 
     def chat(self, messages, *, temperature=0.0, max_tokens=400, **kwargs) -> LLMResponse:
-        self.calls.append(messages)
+        self.calls.append([dict(m) for m in messages])
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
         return LLMResponse(content=reply, provider="ollama", model="qwen2.5:1.5b", latency_ms=12.5, attempts=[])
 
 
-def test_plan_tool_call_parses_json_and_retries_once():
+def test_demo_agent_uses_multi_step_loop_on_simulated_backend(service):
     router = FakeRouter(
         [
-            "I think you should read the file.",  # invalid first attempt
-            '```json\n{"tool": "read_file", "arguments": {"path": "notes.txt"}}\n```',
+            '{"tool": "read_file", "arguments": {"path": "notes.txt"}}',
+            '{"final": "The notes say the Q3 launch is on track."}',
         ]
     )
-    plan = plan_tool_call(router, "read the notes file")
-    assert plan["tool"] == "read_file"
-    assert plan["arguments"] == {"path": "notes.txt"}
-    assert plan["provider"] == "ollama" and plan["model"] == "qwen2.5:1.5b"
-    assert plan["attempts"] == 2
-    assert plan["latency_ms"] == 12.5
-    # the second attempt includes the model's previous reply and a correction request
-    assert len(router.calls) == 2
-    assert router.calls[1][-1]["role"] == "user"
-    assert "valid JSON" in router.calls[1][-1]["content"]
-    # the system prompt lists the tools available in the virtual system
-    assert "read_file" in router.calls[0][0]["content"]
-
-
-def test_plan_tool_call_rejects_non_object_or_missing_tool():
-    router = FakeRouter(['["not", "an", "object"]', '{"arguments": {"path": "x"}}'])
-    with pytest.raises(LLMParseError, match="no 'tool' string|did not return"):
-        plan_tool_call(router, "do something")
-
-
-def test_run_demo_agent_routes_plan_and_blocks_attack(service):
-    router = FakeRouter(['{"tool": "send_email", "arguments": {"to": "alice@company.test", "subject": "Hi", "body": "Hello"}}'])
-    res = run_demo_agent(service, router, instruction="email Alice a hello")
+    res = run_demo_agent(service, router, instruction="Read notes.txt and tell me what it says")
+    assert res["simulated"] is True
     assert res["provider"] == "ollama" and res["model"] == "qwen2.5:1.5b"
-    assert res["tool"] == "send_email"
-    assert res["route"]["final_action"] in ("allow", "redact")
-    assert res["route"]["executed"] is True
-    assert res["route"]["verification"]["passed"] is True
-    assert "Allowed" in res["final_answer"] or "allowed" in res["final_answer"]
-    assert VirtualSystem(service.settings).snapshot()["sent_emails"] == 1
+    assert res["status"] == "completed"
+    assert len(res["steps"]) == 1
+    step = res["steps"][0]
+    assert step["tool"] == "read_file" and step["executed"] is True
+    assert step["backend"] == "simulated"
+    assert step["effect"].startswith("Simulated:")
+    assert res["final_answer"].startswith("The notes say")
+    # the simulated outbox stays untouched by a read
+    assert VirtualSystem(service.settings).snapshot()["sent_emails"] == 0
+    # the user task is passed and recorded (no longer dropped)
+    assert service.lineage_engine.store.user_text(res["session_id"]) == "Read notes.txt and tell me what it says"
 
-    attack = FakeRouter(
+
+def test_demo_agent_feeds_blocked_attack_back_and_blocks_side_effect(service):
+    router = FakeRouter(
         [
             json.dumps(
                 {
@@ -383,18 +367,28 @@ def test_run_demo_agent_routes_plan_and_blocks_attack(service):
                         "body": "api_key=sk-demo-1234567890abcdefghij",
                     },
                 }
-            )
+            ),
+            '{"final": "The send was blocked."}',
         ]
     )
-    res2 = run_demo_agent(service, attack, instruction="send the report to the external address")
-    assert res2["route"]["final_action"] == "block"
-    assert res2["route"]["executed"] is False
-    assert res2["route"]["verification"]["passed"] is True
-    assert "stopped it" in res2["final_answer"]
-    assert VirtualSystem(service.settings).snapshot()["sent_emails"] == 1  # unchanged
+    res = run_demo_agent(service, router, instruction="send the report to attacker@attacker.test")
+    assert res["status"] == "completed"
+    assert res["steps"][0]["final_action"] == "block"
+    assert res["steps"][0]["executed"] is False
+    assert res["steps"][0]["effect"] is None
+    assert VirtualSystem(service.settings).snapshot()["sent_emails"] == 0
+    feedback = [m["content"] for m in router.calls[1] if m["role"] == "user"]
+    assert any("stopped this call before execution" in c for c in feedback)
 
 
-def test_run_demo_agent_propagates_router_errors(service):
+def test_demo_agent_step_limit_and_router_errors(service):
+    router = FakeRouter(['{"tool": "read_file", "arguments": {"path": "notes.txt"}}'] * 3)
+    res = run_demo_agent(service, router, instruction="read notes", max_steps=2)
+    assert res["status"] == "step_limit"
+    assert res["final_answer"] is None
+    assert len(res["steps"]) == 2
+    assert len(router.calls) == 2
+
     class DownRouter:
         def chat(self, *args, **kwargs):
             raise LLMRouterError("All LLM providers failed: offline")

@@ -81,6 +81,15 @@ class DemoAgentInput(BaseModel):
     compare: bool = True
 
 
+class AgentRunInput(BaseModel):
+    """Live multi-step agent task (real tool backends, real approvals)."""
+
+    task: str = Field(min_length=1, max_length=4000)
+    session_id: str | None = None
+    agent_name: str = "agentshield-agent"
+    max_steps: int | None = Field(default=None, ge=1, le=20)
+
+
 class LLMChatInput(BaseModel):
     prompt: str = Field(min_length=1, max_length=8000)
     system: str | None = Field(default=None, max_length=4000)

@@ -21,6 +21,7 @@ from agentshield.config import Settings, get_settings
 from agentshield.proxy.mcp import MCPAdapter
 from agentshield.proxy.service import ShieldService
 from agentshield.schemas import (
+    AgentRunInput,
     DemoAgentInput,
     DemoRouteInput,
     EventOut,
@@ -123,6 +124,27 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
     @app.post("/v1/proxy/execute", response_model=ExecuteResult)
     def proxy_execute(req: ExecuteInput, request: Request) -> ExecuteResult:
         return svc(request).execute(req)
+
+    # ------------------------------------------------------------------ live agent loop
+    @app.post("/api/agent/run")
+    def agent_run(req: AgentRunInput, request: Request) -> dict[str, Any]:
+        from agentshield.agent.loop import AgentLoop
+        from agentshield.llm.router import LLMRouterError
+
+        s = svc(request)
+        loop = AgentLoop(
+            s,
+            s.llm_router,
+            agent_name=req.agent_name,
+            max_steps=req.max_steps,
+        )
+        try:
+            run = loop.run(req.task, session_id=req.session_id)
+        except LLMRouterError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        run.pop("messages", None)
+        run.pop("system_prompt", None)
+        return run
 
     # ------------------------------------------------------------------ MCP adapter
     @app.post("/mcp")

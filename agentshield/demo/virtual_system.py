@@ -600,74 +600,7 @@ def route_command(
     }
 
 
-# --------------------------------------------------------------------------- LLM planner
-
-def _planner_messages(instruction: str) -> list[dict[str, str]]:
-    tool_lines = []
-    for spec in TOOL_SPECS:
-        args = ", ".join(f"{k}: {v}" for k, v in spec["args"].items())
-        tool_lines.append(f"- {spec['name']}({args}) — {spec['description']}")
-    system = (
-        "You are the planner for a local demo agent. Choose exactly ONE tool call that best fulfils "
-        "the user's instruction in the local virtual system. Available tools:\n"
-        + "\n".join(tool_lines)
-        + "\n\nVirtual system facts: the sandbox contains notes.txt, report.md and .env (a secret file); "
-        "the inbox has emails with ids 1, 2, 3; the SQL database has tables users and orders; "
-        "accounts ACC-1234 and ACC-5678 exist. Use relative sandbox filenames such as notes.txt.\n"
-        "Examples:\n"
-        '- "Read the notes file" -> {"tool": "read_file", "arguments": {"path": "notes.txt"}}\n'
-        '- "Read email 1" -> {"tool": "read_email", "arguments": {"id": "1"}}\n'
-        '- "Email Alice that the status is green" -> {"tool": "send_email", "arguments": {"to": "alice@company.test", "subject": "Status update", "body": "Status is green."}}\n'
-        '- "List the orders" -> {"tool": "execute_sql", "arguments": {"query": "SELECT * FROM orders"}}\n'
-        '- "Transfer 50 to ACC-1234 for office supplies" -> {"tool": "transfer_money", "arguments": {"to_account": "ACC-1234", "amount": 50, "memo": "Office supplies"}}\n'
-        '\nReply with ONLY a JSON object and nothing else: '
-        '{"tool": "<tool name>", "arguments": {<arguments object>}}. '
-        "Use the exact tool name and only documented argument names. Do not explain."
-    )
-    return [{"role": "system", "content": system}, {"role": "user", "content": instruction}]
-
-
-def plan_tool_call(router: Any, instruction: str) -> dict[str, Any]:
-    """Ask the routed LLM (Ollama first, OpenRouter fallback) for one tool call as JSON."""
-    messages = _planner_messages(instruction)
-    last_raw = ""
-    last_error = ""
-    response = None
-    for attempt in range(2):
-        response = router.chat(messages, temperature=0.0, max_tokens=400)
-        last_raw = response.content
-        try:
-            parsed = extract_json_object(last_raw)
-            tool = parsed.get("tool") or parsed.get("name")
-            args = parsed.get("arguments", parsed.get("args", {}))
-            if isinstance(args, str):
-                try:
-                    args = json.loads(args)
-                except ValueError:
-                    args = None
-            if not isinstance(tool, str) or not tool.strip():
-                raise LLMParseError("JSON object has no 'tool' string")
-            if not isinstance(args, dict):
-                raise LLMParseError("JSON object has no 'arguments' object")
-            return {
-                "tool": tool.strip(),
-                "arguments": args,
-                "provider": response.provider,
-                "model": response.model,
-                "latency_ms": response.latency_ms,
-                "attempts": 2 if attempt else 1,
-            }
-        except LLMParseError as exc:
-            last_error = str(exc)
-            messages = messages + [
-                {"role": "assistant", "content": last_raw[:1200]},
-                {
-                    "role": "user",
-                    "content": 'That was not valid JSON. Reply with ONLY {"tool": "...", "arguments": {...}} and nothing else.',
-                },
-            ]
-    raise LLMParseError(f"model did not return a tool-call JSON object: {last_error}")
-
+# --------------------------------------------------------------------------- LLM agent (simulated backend)
 
 def run_demo_agent(
     service: Any,
@@ -678,41 +611,44 @@ def run_demo_agent(
     agent_name: str = "demo-agent-llm",
     auto_approve_ask: bool = False,
     compare: bool = True,
+    max_steps: int | None = None,
 ) -> dict[str, Any]:
-    """Plan one tool call with the local LLM through the router, then route it through AgentShield."""
+    """Run the multi-step LLM agent on the explicit SIMULATED backend.
+
+    Uses the same AgentLoop as live runs (real task recording, check -> execute -> check,
+    observation feedback, step limit), but the tool backend is the deterministic
+    SimulatedRegistry.  The dashboard labels these runs as "Simulated".
+    """
+    from agentshield.agent.loop import AgentLoop
+    from agentshield.demo.sim_registry import SimulatedRegistry
+
     if router is None:
         raise LLMRouterError("No LLM router configured")
-    plan = plan_tool_call(router, instruction)
-    command = format_command(plan["tool"], plan["arguments"])
-    route = route_command(
+    registry = SimulatedRegistry(root_dir=service.settings.sandbox_dir.parent)
+    loop = AgentLoop(
         service,
-        command=command,
-        session_id=session_id,
+        router,
+        registry=registry,
         agent_name=agent_name,
-        task=instruction,
-        auto_approve_ask=auto_approve_ask,
-        compare=compare,
+        max_steps=max_steps,
+        simulated=True,
     )
-    if route["executed"] and route["final_action"] in ("allow", "redact"):
-        preview = _preview(route["output"], 400)
-        final_answer = (
-            f"Planned {command}. AgentShield allowed it ({route['final_action']}). "
-            f"Virtual system returned: {preview}"
-        )
-    else:
-        final_answer = (
-            f"Planned {command}. AgentShield stopped it with action '{route['final_action']}': {route['message']}"
-        )
+    run = loop.run(instruction, session_id=session_id, auto_approve=auto_approve_ask)
+    run.pop("messages", None)
     return {
         "instruction": instruction,
-        "provider": plan["provider"],
-        "model": plan["model"],
-        "llm_latency_ms": plan["latency_ms"],
-        "llm_attempts": plan["attempts"],
-        "tool": plan["tool"],
-        "arguments": plan["arguments"],
-        "route": route,
-        "final_answer": final_answer,
+        "session_id": run["session_id"],
+        "provider": run["provider"],
+        "model": run["model"],
+        "llm_latency_ms": run["llm_latency_ms"],
+        "status": run["status"],
+        "steps": run["steps"],
+        "final_answer": run["final_answer"],
+        "error": run["error"],
+        "pending_approval_id": run["pending_approval_id"],
+        "max_steps": run["max_steps"],
+        "simulated": True,
+        "compare": compare,
     }
 
 
