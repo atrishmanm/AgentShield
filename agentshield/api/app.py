@@ -571,7 +571,12 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
         base = (s.settings.public_base_url or str(request.base_url)).rstrip("/")
         return build_integration_guide(base, auth_enabled=s.settings.auth_enabled)
 
-    # ------------------------------------------------------------------ demo routing (virtual system)
+    # ------------------------------------------------------------------ simulator (explicitly "Simulated", offline only)
+    SIMULATED_LABEL = (
+        "Simulated: deterministic offline sandbox. No real files, network, SMTP or databases "
+        "are touched; use the live task runner for real tool effects."
+    )
+
     @app.get("/api/demo/catalog")
     def demo_catalog(request: Request) -> dict[str, Any]:
         from agentshield.demo.virtual_system import (
@@ -600,6 +605,8 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
             "demo_allow_reset": s.settings.demo_allow_reset,
             "virtual_system": VirtualSystem(s.settings).state(),
             "llm": s.llm_router.summary(),
+            "simulated": True,
+            "simulated_label": SIMULATED_LABEL,
         }
 
     @app.post("/api/demo/route")
@@ -607,7 +614,7 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
         from agentshield.demo.virtual_system import CommandParseError, route_command
 
         try:
-            return route_command(
+            out = route_command(
                 svc(request),
                 command=req.command,
                 session_id=req.session_id,
@@ -616,6 +623,9 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
                 auto_approve_ask=req.auto_approve_ask,
                 compare=req.compare,
             )
+            out["simulated"] = True
+            out["simulated_label"] = SIMULATED_LABEL
+            return out
         except CommandParseError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -626,7 +636,7 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
 
         s = svc(request)
         try:
-            return run_demo_agent(
+            out = run_demo_agent(
                 s,
                 s.llm_router,
                 instruction=req.instruction,
@@ -635,6 +645,9 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
                 auto_approve_ask=req.auto_approve_ask,
                 compare=req.compare,
             )
+            out["simulated"] = True
+            out["simulated_label"] = SIMULATED_LABEL
+            return out
         except LLMRouterError as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         except (LLMParseError, CommandParseError) as exc:
@@ -644,13 +657,19 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
     def demo_verify(request: Request) -> dict[str, Any]:
         from agentshield.demo.virtual_system import run_self_test
 
-        return run_self_test(svc(request))
+        out = run_self_test(svc(request))
+        out["simulated"] = True
+        out["simulated_label"] = SIMULATED_LABEL
+        return out
 
     @app.get("/api/demo/state")
     def demo_state(request: Request) -> dict[str, Any]:
         from agentshield.demo.virtual_system import VirtualSystem
 
-        return VirtualSystem(svc(request).settings).state()
+        state = VirtualSystem(svc(request).settings).state()
+        state["simulated"] = True
+        state["simulated_label"] = SIMULATED_LABEL
+        return state
 
     @app.post("/api/demo/reset")
     def demo_reset(request: Request) -> dict[str, Any]:
@@ -660,7 +679,7 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
         if not s.settings.demo_allow_reset:
             raise HTTPException(status_code=403, detail="Demo reset is disabled on this deployment")
         state = VirtualSystem(s.settings).reset()
-        return {"ok": True, "state": state}
+        return {"ok": True, "state": state, "simulated": True, "simulated_label": SIMULATED_LABEL}
 
     # ------------------------------------------------------------------ Arena / forensics results
     def _read_result_json(request: Request, relative: str) -> Any:

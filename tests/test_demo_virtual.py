@@ -434,6 +434,7 @@ def test_demo_and_llm_api_endpoints(tmp_path: Path):
         assert len(catalog["presets"]) == len(PRESETS)
         assert catalog["self_test_count"] == len(SELF_TEST_COMMANDS) == 13
         assert "virtual_system" in catalog and "llm" in catalog
+        assert catalog["simulated"] is True and "Simulated" in catalog["simulated_label"]
         assert catalog["tools"][0]["example"]
 
         r = client.post("/api/demo/route", json={"command": "read_file path=notes.txt"})
