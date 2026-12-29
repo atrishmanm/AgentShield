@@ -115,6 +115,28 @@ class AttackSampleRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class ApprovalRow(Base):
+    """A persisted ``ask`` decision waiting for a human Approve/Deny, plus resume state."""
+
+    __tablename__ = "approvals"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    session_id: Mapped[str] = mapped_column(String(64), index=True)
+    agent_name: Mapped[str] = mapped_column(String(120), default="agentshield-agent")
+    tool: Mapped[str] = mapped_column(String(120))
+    arguments_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(16), default="pending", index=True)  # pending | approved | denied
+    request_event_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    explanation: Mapped[str] = mapped_column(Text, default="")
+    plain_reason: Mapped[str] = mapped_column(Text, default="")
+    simulated: Mapped[bool] = mapped_column(Boolean, default=False)
+    registry_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    loop_state_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    result_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 class LineageSourceRow(Base):
     """Persisted Lineage provenance source (user task or delivered tool result)."""
 

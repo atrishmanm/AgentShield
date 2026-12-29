@@ -32,6 +32,7 @@ class SimulatedRegistry:
     def __init__(self, root_dir: str | Path | None = None, *, tools: DemoTools | None = None) -> None:
         self.tools = tools or DemoTools(root_dir=root_dir)
         self.root = self.tools.root
+        self.spec = {"kind": "simulated", "root_dir": str(self.root)}
 
     def names(self) -> list[str]:
         return [s["name"] for s in TOOL_SPECS]

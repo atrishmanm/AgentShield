@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from agentshield.db.database import Database
 from agentshield.db.models import (
+    ApprovalRow,
     AttackSampleRow,
     DecisionRow,
     DetectionRow,
@@ -467,6 +468,97 @@ class Repository:
     def list_attack_samples(self) -> list[AttackSampleRow]:
         with self.db.session() as s:
             return list(s.scalars(select(AttackSampleRow).order_by(AttackSampleRow.id)).all())
+
+    # ------------------------------------------------------------------ approvals (ask pause/resume)
+    @staticmethod
+    def _approval_dict(row: ApprovalRow) -> dict[str, Any]:
+        return {
+            "id": row.id,
+            "session_id": row.session_id,
+            "agent_name": row.agent_name,
+            "tool": row.tool,
+            "arguments": row.arguments_json or {},
+            "status": row.status,
+            "request_event_id": row.request_event_id,
+            "explanation": row.explanation,
+            "plain_reason": row.plain_reason,
+            "simulated": bool(row.simulated),
+            "registry": row.registry_json,
+            "loop_state": row.loop_state_json,
+            "result": row.result_json,
+            "created_at": row.created_at,
+            "resolved_at": row.resolved_at,
+        }
+
+    def create_approval(
+        self,
+        *,
+        session_id: str,
+        agent_name: str,
+        tool: str,
+        arguments: dict[str, Any],
+        request_event_id: str | None,
+        explanation: str,
+        plain_reason: str,
+        simulated: bool = False,
+        registry: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        with self.db.session() as s:
+            row = ApprovalRow(
+                id=new_id("apr_"),
+                session_id=session_id,
+                agent_name=agent_name or "agentshield-agent",
+                tool=tool,
+                arguments_json=_jsonable(arguments or {}),
+                status="pending",
+                request_event_id=request_event_id,
+                explanation=explanation,
+                plain_reason=plain_reason,
+                simulated=simulated,
+                registry_json=_jsonable(registry) if registry is not None else None,
+            )
+            s.add(row)
+            s.flush()
+            s.refresh(row)
+            return self._approval_dict(row)
+
+    def get_approval(self, approval_id: str) -> dict[str, Any] | None:
+        with self.db.session() as s:
+            row = s.get(ApprovalRow, approval_id)
+            return self._approval_dict(row) if row is not None else None
+
+    def list_approvals(self, *, status: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
+        with self.db.session() as s:
+            stmt = select(ApprovalRow).order_by(ApprovalRow.created_at.desc(), ApprovalRow.id.desc()).limit(limit)
+            if status:
+                stmt = select(ApprovalRow).where(ApprovalRow.status == status).order_by(
+                    ApprovalRow.created_at.desc(), ApprovalRow.id.desc()
+                ).limit(limit)
+            return [self._approval_dict(r) for r in s.scalars(stmt).all()]
+
+    def set_approval_loop_state(self, approval_id: str, state: dict[str, Any] | None) -> bool:
+        with self.db.session() as s:
+            row = s.get(ApprovalRow, approval_id)
+            if row is None or row.status != "pending":
+                return False
+            row.loop_state_json = _jsonable(state) if state is not None else None
+            return True
+
+    def claim_approval(self, approval_id: str, status: str) -> bool:
+        """Atomically move a pending approval to approved/denied (False if not pending)."""
+        with self.db.session() as s:
+            row = s.get(ApprovalRow, approval_id)
+            if row is None or row.status != "pending":
+                return False
+            row.status = status
+            row.resolved_at = utcnow()
+            return True
+
+    def save_approval_result(self, approval_id: str, result: dict[str, Any]) -> None:
+        with self.db.session() as s:
+            row = s.get(ApprovalRow, approval_id)
+            if row is not None:
+                row.result_json = _jsonable(result)
 
     # ------------------------------------------------------------------ lineage provenance
     def load_lineage_sources(self, session_id: str) -> list[dict[str, Any]]:

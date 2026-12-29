@@ -599,13 +599,31 @@ class ShieldService:
                 message=f"Tool call blocked: {request_result.explanation}",
                 simulated=simulated,
             )
+        pending_id: str | None = None
         if request_result.action == "ask" and not approved:
+            from agentshield.proxy.plain import plain_reason
+
+            plain = plain_reason(request_result)
+            approval = self.repo.create_approval(
+                session_id=sid,
+                agent_name=req.agent_name,
+                tool=req.tool,
+                arguments=coerced,
+                request_event_id=request_result.event_id,
+                explanation=request_result.explanation,
+                plain_reason=plain,
+                simulated=simulated,
+                registry=getattr(registry, "spec", None),
+            )
+            pending_id = approval["id"]
             return ExecuteResult(
                 session_id=sid,
                 request=request_result,
                 executed=False,
                 final_action="ask",
-                message="Tool call requires human approval and was not executed",
+                message=f"Tool call requires human approval and was not executed. {plain}",
+                pending_approval_id=pending_id,
+                effect="Nothing happened yet: the call is waiting for a human to approve or deny it.",
                 simulated=simulated,
             )
 

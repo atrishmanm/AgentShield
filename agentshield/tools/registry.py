@@ -45,8 +45,11 @@ def _coerce_scalar(kind: str, value: Any) -> Any:
 class ToolRegistry:
     """Live registry; every backend is a real adapter (no demo fallback)."""
 
+    spec: dict[str, Any] = {"kind": "live"}
+
     def __init__(self, settings: Settings, adapters: list[ToolAdapter] | None = None, *, include_transfer: bool = True) -> None:
         self.settings = settings
+        self.spec = {"kind": "live"}
         self.adapters: list[ToolAdapter] = list(adapters) if adapters is not None else [
             WorkspaceAdapter(settings),
             HttpAdapter(settings),
@@ -161,7 +164,11 @@ def build_registry(settings: Settings, *, sandbox_dir: str | Path | None = None,
     cached = _REGISTRY_CACHE.get(key)
     if cached is not None and not refresh:
         return cached
-    reg = _build_custom(settings, sandbox_dir=sandbox_dir)
+    if sandbox_dir is not None:
+        reg = _build_custom(settings, sandbox_dir=sandbox_dir)
+        return reg
+    reg = _build_custom(settings)
+    reg.spec = {"kind": "live"}
     _REGISTRY_CACHE[key] = reg
     return reg
 
@@ -201,4 +208,31 @@ def _build_custom(
         allowed = set(tools)
         reg._defs = {k: v for k, v in reg._defs.items() if k in allowed}
         reg._backends = {k: v for k, v in reg._backends.items() if k in allowed}
+    reg.spec = {
+        "kind": "custom",
+        "sandbox_dir": str(root_settings.sandbox_dir),
+        "db_path": str(db_path) if db_path is not None else (str(root_settings.sqlite_path) if root_settings.sqlite_path else None),
+        "smtp_host": smtp_host,
+        "smtp_port": smtp_port,
+        "mailpit_api_url": mailpit_api_url,
+        "tools": list(tools) if tools is not None else None,
+        "include_transfer": bool(include_transfer),
+    }
     return reg
+
+
+def registry_from_spec(service_settings: Settings, spec: dict[str, Any] | None) -> Any:
+    """Rebuild the registry recorded with a pending approval / paused run."""
+    kind = (spec or {}).get("kind", "live")
+    if kind == "simulated":
+        from agentshield.demo.sim_registry import SimulatedRegistry
+
+        return SimulatedRegistry(root_dir=(spec or {}).get("root_dir"))
+    if kind == "custom":
+        overrides = {
+            k: spec.get(k)
+            for k in ("db_path", "smtp_host", "smtp_port", "mailpit_api_url", "tools", "include_transfer")
+            if spec.get(k) is not None
+        }
+        return build_registry(service_settings, sandbox_dir=spec.get("sandbox_dir"), **overrides)
+    return build_registry(service_settings)

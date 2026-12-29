@@ -36,6 +36,12 @@ class ExecuteInput(ToolCallInput):
     """Live tool execution request. There is no auto-approve switch: `ask` always pauses."""
 
 
+class ApprovalResumeInput(BaseModel):
+    """Optional note recorded with a human approval decision."""
+
+    note: str | None = Field(default=None, max_length=500)
+
+
 class FeedbackInput(BaseModel):
     event_id: str
     kind: Literal["false_positive", "attack_added"]

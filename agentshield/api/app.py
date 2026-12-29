@@ -22,6 +22,7 @@ from agentshield.proxy.mcp import MCPAdapter
 from agentshield.proxy.service import ShieldService
 from agentshield.schemas import (
     AgentRunInput,
+    ApprovalResumeInput,
     DemoAgentInput,
     DemoRouteInput,
     EventOut,
@@ -144,7 +145,51 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         run.pop("messages", None)
         run.pop("system_prompt", None)
+        run.pop("loop_state", None)
         return run
+
+    # ------------------------------------------------------------------ approvals (ask -> Approve/Deny)
+    @app.get("/api/approvals")
+    def approvals_list(request: Request, status: str | None = None, limit: int = 100) -> dict[str, Any]:
+        from agentshield.proxy.approvals import public_approval
+
+        rows = svc(request).repo.list_approvals(status=status, limit=max(1, min(limit, 500)))
+        return {"approvals": [public_approval(r) for r in rows]}
+
+    @app.get("/api/approvals/{approval_id}")
+    def approvals_get(approval_id: str, request: Request) -> dict[str, Any]:
+        from agentshield.proxy.approvals import ApprovalNotFound, public_approval
+
+        row = svc(request).repo.get_approval(approval_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"approval '{approval_id}' not found")
+        return {"approval": public_approval(row)}
+
+    @app.post("/api/approvals/{approval_id}/approve")
+    def approvals_approve(
+        approval_id: str, request: Request, req: ApprovalResumeInput | None = None
+    ) -> dict[str, Any]:
+        from agentshield.proxy.approvals import ApprovalConflict, ApprovalNotFound, approve
+
+        try:
+            return approve(svc(request), approval_id, note=(req.note if req else None))
+        except ApprovalNotFound as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ApprovalConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/api/approvals/{approval_id}/deny")
+    def approvals_deny(
+        approval_id: str, request: Request, req: ApprovalResumeInput | None = None
+    ) -> dict[str, Any]:
+        from agentshield.proxy.approvals import ApprovalConflict, ApprovalNotFound, deny
+
+        try:
+            return deny(svc(request), approval_id, note=(req.note if req else None))
+        except ApprovalNotFound as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ApprovalConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
 
     # ------------------------------------------------------------------ MCP adapter
     @app.post("/mcp")
@@ -490,6 +535,8 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
                 "stream_endpoint": "/api/stream",
                 "export_endpoint": "/api/export/events?format=jsonl",
                 "demo_route_endpoint": "/api/demo/route",
+                "agent_run_endpoint": "/api/agent/run",
+                "approvals_endpoint": "/api/approvals",
                 "llm_status_endpoint": "/api/llm/status",
                 "integration_guide_endpoint": "/api/integrations/guide",
             },
