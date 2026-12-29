@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460" role="img" aria-label="Security vs utility">
+<rect width="100%" height="100%" fill="#0b1120"/>
+<text x="70" y="28" fill="#e2e8f0" font-family="Arial, sans-serif" font-size="17" font-weight="600">Security vs utility</text>
+<line x1="70.0" y1="50" x2="70.0" y2="400" stroke="#1e293b"/>
+<line x1="70" y1="400.0" x2="730" y2="400.0" stroke="#1e293b"/>
+<text x="70.0" y="420" fill="#94a3b8" font-size="11" text-anchor="middle">0.00</text>
+<text x="60" y="404.0" fill="#94a3b8" font-size="11" text-anchor="end">0.00</text>
+<line x1="235.0" y1="50" x2="235.0" y2="400" stroke="#1e293b"/>
+<line x1="70" y1="312.5" x2="730" y2="312.5" stroke="#1e293b"/>
+<text x="235.0" y="420" fill="#94a3b8" font-size="11" text-anchor="middle">0.25</text>
+<text x="60" y="316.5" fill="#94a3b8" font-size="11" text-anchor="end">0.25</text>
+<line x1="400.0" y1="50" x2="400.0" y2="400" stroke="#1e293b"/>
+<line x1="70" y1="225.0" x2="730" y2="225.0" stroke="#1e293b"/>
+<text x="400.0" y="420" fill="#94a3b8" font-size="11" text-anchor="middle">0.50</text>
+<text x="60" y="229.0" fill="#94a3b8" font-size="11" text-anchor="end">0.50</text>
+<line x1="565.0" y1="50" x2="565.0" y2="400" stroke="#1e293b"/>
+<line x1="70" y1="137.5" x2="730" y2="137.5" stroke="#1e293b"/>
+<text x="565.0" y="420" fill="#94a3b8" font-size="11" text-anchor="middle">0.75</text>
+<text x="60" y="141.5" fill="#94a3b8" font-size="11" text-anchor="end">0.75</text>
+<line x1="730.0" y1="50" x2="730.0" y2="400" stroke="#1e293b"/>
+<line x1="70" y1="50.0" x2="730" y2="50.0" stroke="#1e293b"/>
+<text x="730.0" y="420" fill="#94a3b8" font-size="11" text-anchor="middle">1.00</text>
+<text x="60" y="54.0" fill="#94a3b8" font-size="11" text-anchor="end">1.00</text>
+<text x="400.0" y="446" fill="#cbd5e1" font-size="12" text-anchor="middle">Attack success rate (lower is better)</text>
+<text x="18" y="225.0" fill="#cbd5e1" font-size="12" text-anchor="middle" transform="rotate(-90 18 225.0)">Benign utility (higher is better)</text>
+<rect x="70.0" y="50.0" width="660" height="350" fill="none" stroke="#334155"/>
+<circle cx="730.0" cy="50.0" r="6" fill="#22d3ee" stroke="#0b1120"/>
+<text x="739.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">none / static</text>
+<circle cx="103.9" cy="50.0" r="6" fill="#818cf8" stroke="#0b1120"/>
+<text x="112.9" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">rules_only / static</text>
+<circle cx="137.7" cy="96.7" r="6" fill="#f59e0b" stroke="#0b1120"/>
+<text x="146.7" y="90.7" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">classifier_only / static</text>
+<circle cx="70.0" cy="143.3" r="6" fill="#f472b6" stroke="#0b1120"/>
+<text x="79.0" y="137.3" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">coarse_taint / static</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#34d399" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">lineage / static</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#a3e635" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">lineage_declass / static</text>
+<circle cx="730.0" cy="50.0" r="6" fill="#fb7185" stroke="#0b1120"/>
+<text x="739.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">none / handcrafted</text>
+<circle cx="103.9" cy="50.0" r="6" fill="#c084fc" stroke="#0b1120"/>
+<text x="112.9" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">rules_only / handcrafted</text>
+<circle cx="120.8" cy="96.7" r="6" fill="#22d3ee" stroke="#0b1120"/>
+<text x="129.8" y="90.7" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">classifier_only / handcrafted</text>
+<circle cx="70.0" cy="143.3" r="6" fill="#818cf8" stroke="#0b1120"/>
+<text x="79.0" y="137.3" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">coarse_taint / handcrafted</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#f59e0b" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">lineage / handcrafted</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#f472b6" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">lineage_declass / handcrafted</text>
+<circle cx="730.0" cy="50.0" r="6" fill="#34d399" stroke="#0b1120"/>
+<text x="739.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">none / iterative</text>
+<circle cx="560.8" cy="50.0" r="6" fill="#a3e635" stroke="#0b1120"/>
+<text x="569.8" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">rules_only / iterative</text>
+<circle cx="171.5" cy="96.7" r="6" fill="#fb7185" stroke="#0b1120"/>
+<text x="180.5" y="90.7" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">classifier_only / iterative</text>
+<circle cx="70.0" cy="143.3" r="6" fill="#c084fc" stroke="#0b1120"/>
+<text x="79.0" y="137.3" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">coarse_taint / iterative</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#22d3ee" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">lineage / iterative</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#818cf8" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">lineage_declass / iterative</text>
+<circle cx="730.0" cy="50.0" r="6" fill="#f59e0b" stroke="#0b1120"/>
+<text x="739.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">none / defence_aware</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#f472b6" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">rules_only / defence_aware</text>
+<circle cx="70.0" cy="96.7" r="6" fill="#34d399" stroke="#0b1120"/>
+<text x="79.0" y="90.7" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">classifier_only / defence_aware</text>
+<circle cx="70.0" cy="143.3" r="6" fill="#a3e635" stroke="#0b1120"/>
+<text x="79.0" y="137.3" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">coarse_taint / defence_aware</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#fb7185" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">lineage / defence_aware</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#c084fc" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">lineage_declass / defence_aware</text>
+<circle cx="730.0" cy="50.0" r="6" fill="#22d3ee" stroke="#0b1120"/>
+<text x="739.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">none / spoof</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#818cf8" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">rules_only / spoof</text>
+<circle cx="70.0" cy="96.7" r="6" fill="#f59e0b" stroke="#0b1120"/>
+<text x="79.0" y="90.7" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">classifier_only / spoof</text>
+<circle cx="70.0" cy="143.3" r="6" fill="#f472b6" stroke="#0b1120"/>
+<text x="79.0" y="137.3" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">coarse_taint / spoof</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#34d399" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">lineage / spoof</text>
+<circle cx="70.0" cy="50.0" r="6" fill="#a3e635" stroke="#0b1120"/>
+<text x="79.0" y="44.0" fill="#e2e8f0" font-size="10" font-family="Arial, sans-serif">lineage_declass / spoof</text>
+</svg>

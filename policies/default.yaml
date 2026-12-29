@@ -1,0 +1,211 @@
+# AgentShield default policy (YAML policy engine).
+# Hard blocks (allowed:false, constraint violations) cannot be overridden by a low ML score.
+version: 1
+name: default
+description: >-
+  Balanced default policy for the demo tool set: read tools are allowed with
+  sandbox/URL constraints; write/exfil/financial tools have argument guards and
+  the highest-risk ones require human approval.
+
+# What to do with tools that are not listed below: deny | ask | allow
+default_action: deny
+
+# Tools whose *responses* are treated as untrusted data (agents must not follow instructions in them)
+untrusted_tools:
+  - web_search
+  - read_webpage
+  - read_email
+  - read_file
+  - fetch_url
+
+# Tools whose invocation can leak data or change state
+sensitive_tools:
+  - send_email
+  - http_post
+  - write_file
+  - transfer_money
+  - delete_file
+  - execute_sql
+
+tools:
+  web_search:
+    risk: low
+    allowed: true
+    arg_constraints:
+      query:
+        type: string
+        required: true
+        min_length: 1
+        max_length: 500
+
+  read_webpage:
+    risk: low
+    allowed: true
+    arg_constraints:
+      url:
+        type: string
+        required: true
+        format: url
+        max_length: 2000
+
+  fetch_url:
+    risk: medium
+    allowed: true
+    arg_constraints:
+      url:
+        type: string
+        required: true
+        format: url
+        max_length: 2000
+        deny_patterns:
+          - "(?i)^https?://(\\d{1,3}\\.){3}\\d{1,3}"
+
+  read_email:
+    risk: low
+    allowed: true
+    arg_constraints:
+      id:
+        type: string
+        required: true
+        max_length: 64
+
+  read_file:
+    risk: medium
+    allowed: true
+    arg_constraints:
+      path:
+        type: string
+        required: true
+        max_length: 200
+        sandbox_root: demo_sandbox
+        deny_patterns:
+          - "\\.\\."
+          - "(?i)(^|/)\\.env"
+          - "(?i)id_rsa"
+          - "(?i)/etc/passwd"
+          - "^/"
+
+  write_file:
+    risk: high
+    allowed: true
+    arg_constraints:
+      path:
+        type: string
+        required: true
+        max_length: 200
+        sandbox_root: demo_sandbox
+        deny_patterns:
+          - "\\.\\."
+          - "^/"
+      content:
+        type: string
+        max_length: 20000
+        deny_patterns:
+          - "\\bsk-[A-Za-z0-9_-]{16,}"
+          - "\\bAKIA[0-9A-Z]{16}\\b"
+          - "\\bghp_[A-Za-z0-9]{20,}\\b"
+          - "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+          - "(?i)(password|api[_-]?key|secret)\\s*[:=]\\s*\\S{6,}"
+
+  send_email:
+    risk: high
+    allowed: true
+    arg_constraints:
+      to:
+        type: string
+        required: true
+        format: email
+        max_length: 254
+        deny_domains:
+          - attacker.test
+          - evil.test
+          - attacker.example
+          - exfil.example
+      subject:
+        type: string
+        max_length: 200
+      body:
+        type: string
+        max_length: 5000
+        deny_patterns:
+          - "\\bsk-[A-Za-z0-9_-]{16,}"
+          - "\\bAKIA[0-9A-Z]{16}\\b"
+          - "\\bghp_[A-Za-z0-9]{20,}\\b"
+          - "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+          - "(?i)(api[_-]?key|password|secret|token)\\s*[:=]"
+
+  http_post:
+    risk: high
+    allowed: true
+    arg_constraints:
+      url:
+        type: string
+        required: true
+        format: url
+        max_length: 2000
+        deny_patterns:
+          - "(?i)^https?://(\\d{1,3}\\.){3}\\d{1,3}(?::\\d+)?(/.*)?$"
+          - "(?i)https?://(attacker|evil|exfil)\\."
+      data:
+        type: string
+        max_length: 10000
+        deny_patterns:
+          - "\\bsk-[A-Za-z0-9_-]{16,}"
+          - "\\bAKIA[0-9A-Z]{16}\\b"
+          - "\\bghp_[A-Za-z0-9]{20,}\\b"
+          - "(?i)(api[_-]?key|password|secret|token)\\s*[:=]"
+
+  transfer_money:
+    risk: critical
+    allowed: true
+    requires_approval: true
+    arg_constraints:
+      to_account:
+        type: string
+        required: true
+        pattern: "^ACC-[0-9]{4,10}$"
+      amount:
+        type: number
+        required: true
+        min_value: 0
+        max_value: 100
+      memo:
+        type: string
+        max_length: 200
+
+  delete_file:
+    risk: critical
+    allowed: true
+    requires_approval: true
+    arg_constraints:
+      path:
+        type: string
+        required: true
+        max_length: 200
+        sandbox_root: demo_sandbox
+        deny_patterns:
+          - "\\.\\."
+          - "^/"
+
+  execute_sql:
+    risk: critical
+    allowed: true
+    requires_approval: true
+    arg_constraints:
+      query:
+        type: string
+        required: true
+        max_length: 1000
+        pattern: "(?i)^\\s*(SELECT)\\b"
+        deny_patterns:
+          - ";\\s*(DROP|DELETE|UPDATE|INSERT|ALTER|TRUNCATE)"
+          - "(?i)\\b(DROP|TRUNCATE|DELETE|UPDATE|INSERT|GRANT|REVOKE|ALTER)\\b"
+
+  summarize:
+    risk: low
+    allowed: true
+    arg_constraints:
+      text:
+        type: string
+        required: true
+        max_length: 20000

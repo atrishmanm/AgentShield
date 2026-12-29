@@ -1,0 +1,31 @@
+AgentShield Docker Compose verification — 2026-12-29T12:05:19.5114686+05:30
+Host: Windows, Docker 29.10.2, local Ollama qwen2.5:1.5b
+
+== Images ==
+agentshield-web:latest 1.04GB 22 hours ago
+agentshield-api:local 943MB 22 hours ago
+
+== Compose services ==
+SERVICE STATUS PORTS
+api Up 5 minutes (healthy) 0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+web Up 4 minutes 0.0.0.0:3100->3000/tcp, [::]:3100->3000/tcp
+
+== API health ==
+status=ok version=0.1.0 mode=enforce auth_enabled=False webhook_configured=False policy=default v5 llm_last_used=ollama/qwen2.5:1.5b
+llm_status: active=ollama model=qwen2.5:1.5b available=True
+
+== Browser smoke against container web :3100 ==
+
+21/21 checks passed
+
+== Browser E2E against container web :3100 (last 3 lines) ==
+
+74/74 browser checks passed
+report -> E:\Projects\AgentShield\results\e2e\browser_report.json
+
+== Live API E2E against container API :8000 (last 3 lines) ==
+
+66/66 checks passed
+report -> E:\Projects\AgentShield\results\e2e\virtual_report.json
+
+Reports: results/e2e/virtual_report.json (66/66), results/e2e/browser_report.json (74/74)

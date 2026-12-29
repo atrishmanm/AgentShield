@@ -1,0 +1,47 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local state
+.env
+keys.txt
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+agentshield.db*
+outbox/
+demo_sandbox/
+
+# Model artifacts (large binaries)
+artifacts/models/*.joblib
+artifacts/models/*.pt
+artifacts/models/*.bin
+artifacts/models/transformer/
+artifacts/mlruns/
+artifacts/pretrained/
+mlruns/
+
+# Raw downloaded datasets (re-fetchable via scripts/fetch_datasets.py)
+data/raw/*.jsonl
+data/raw/eval_suite/
+
+# Node
+node_modules/
+dashboard/.next/
+dashboard/out/
+dashboard/.env*.local
+*.tsbuildinfo
+npm-debug.log*
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

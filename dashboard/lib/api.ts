@@ -1,0 +1,669 @@
+export const API_URL =
+  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+
+// Optional API key for deployments that set AGENTSHIELD_API_KEYS on the API.
+// Leave NEXT_PUBLIC_API_KEY empty for local development (auth disabled).
+export const API_KEY = (process.env.NEXT_PUBLIC_API_KEY || "").trim();
+
+function authHeaders(): Record<string, string> {
+  return API_KEY ? { "X-API-Key": API_KEY } : {};
+}
+
+export type Action = "allow" | "redact" | "block" | "ask";
+
+export interface EventOut {
+  id: string;
+  session_id: string;
+  direction: "request" | "response";
+  tool: string;
+  trust: string;
+  source_uri?: string | null;
+  payload_hash: string;
+  payload_redacted: string;
+  ts: string;
+  latency_ms: number;
+  action?: Action | null;
+  final_score: number;
+  explanation?: string | null;
+  top_label?: string | null;
+  layers: Record<string, number>;
+}
+
+export interface EvidenceItem {
+  rule_id?: string | null;
+  category: string;
+  snippet?: string | null;
+  weight?: number | null;
+  source?: string | null;
+  detail?: string | null;
+}
+
+export interface RedactionSpan {
+  start: number;
+  end: number;
+  category: string;
+  replacement: string;
+}
+
+export interface LayerResult {
+  layer: string;
+  score: number;
+  label: string;
+  reason: string;
+  triggered: boolean;
+  evidence: EvidenceItem[];
+  spans: unknown[];
+  redactions: RedactionSpan[];
+  hard_block: boolean;
+  requires_approval: boolean;
+  latency_ms: number;
+  metadata: Record<string, unknown>;
+}
+
+export interface DecisionOut {
+  action: Action;
+  shadow_action?: Action | null;
+  final_score: number;
+  policy_hard_block: boolean;
+  explanation: string;
+  components: Record<string, number>;
+}
+
+export interface IncidentDetail {
+  event: EventOut;
+  layers: LayerResult[];
+  decision?: DecisionOut | null;
+  timeline: EventOut[];
+  feedback: Array<Record<string, unknown>>;
+}
+
+export interface Stats {
+  total_requests: number;
+  allowed: number;
+  blocked: number;
+  redacted: number;
+  ask: number;
+  block_rate: number;
+  p50_latency_ms: number;
+  p95_latency_ms: number;
+  top_layers: Array<{ layer: string; count: number }>;
+  detections_over_time: Array<{ minute: string; allow: number; block: number; redact: number; ask: number }>;
+  active_policy?: string | null;
+  mode: string;
+}
+
+export interface LLMProviderInfo {
+  name: string;
+  kind: string;
+  label: string;
+  base_url: string;
+  model: string;
+  models: string[];
+  configured: boolean;
+  available?: boolean;
+  detail?: string;
+  installed_models?: string[];
+}
+
+export interface LLMRuntimeSummary {
+  preferred: string;
+  providers: LLMProviderInfo[];
+  last_used?: { provider?: string | null; model?: string | null };
+  last_error?: string | null;
+}
+
+export interface LLMStatus extends LLMRuntimeSummary {
+  active: string | null;
+  active_model: string | null;
+  available: boolean;
+  priority: string[];
+  checked_at: string;
+}
+
+export interface Health {
+  status: string;
+  version: string;
+  mode: string;
+  ml_model_version: string;
+  policy?: string | null;
+  auth_enabled?: boolean;
+  webhook_configured?: boolean;
+  llm?: LLMRuntimeSummary;
+  demo_allow_reset?: boolean;
+}
+
+export interface PolicyInfo {
+  id: number;
+  name: string;
+  version: number;
+  active: boolean;
+  created_at: string;
+  body?: string;
+}
+
+export interface AttackInfo {
+  name: string;
+  evasion_class: string;
+  description: string;
+}
+
+export interface LabDataset {
+  name: string;
+  samples: number;
+  file: string;
+}
+
+export interface LabModel {
+  version: string;
+  file: string;
+  metadata: Record<string, unknown>;
+}
+
+export interface LabResult {
+  model_version: string;
+  hardened_normaliser: boolean;
+  dataset: string;
+  attacks: string[];
+  n_injections: number;
+  n_benign: number;
+  clean: {
+    injections: number;
+    benign: number;
+    tpr: number;
+    fpr: number;
+    precision: number;
+    f1: number;
+    mean_score: number;
+    mean_rule_score: number;
+    mean_ml_score: number;
+    redacted_benign: number;
+  };
+  per_attack: Array<{
+    attack: string;
+    evasion_class: string;
+    description: string;
+    injections: number;
+    detected: number;
+    detection_rate: number;
+    evasion_rate: number;
+    mean_score: number;
+    missed_examples: Array<Record<string, unknown>>;
+  }>;
+  overall: {
+    macro_detection_rate: number;
+    micro_detection_rate: number;
+    mean_evasion_rate: number;
+    fpr: number;
+  };
+  timestamp: string;
+  duration_s: number;
+  results_file?: string;
+}
+
+export interface LabExperiment {
+  id: number;
+  name: string;
+  model_version: string;
+  attack: string;
+  params: Record<string, unknown>;
+  metrics: LabResult | Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ArenaMetric {
+  value: number;
+  ci_low: number;
+  ci_high: number;
+  numerator?: number;
+  denominator?: number;
+}
+
+export interface ArenaRow {
+  suite: string;
+  defence: string;
+  defence_description: string;
+  attacker: string;
+  attacker_description: string;
+  seeds: number;
+  metrics: {
+    asr: ArenaMetric;
+    utility_under_attack: ArenaMetric;
+    benign_utility: ArenaMetric;
+    benign_fpr_cases: ArenaMetric;
+    approvals_per_100_tasks: { value: number; tasks_with_approval?: ArenaMetric };
+    latency_p50_ms: number;
+    latency_p95_ms: number;
+    latency_mean_ms: number;
+    asr_at_k?: Record<string, ArenaMetric>;
+    n_tasks: number;
+    n_attack: number;
+    n_benign: number;
+  };
+}
+
+export interface ArenaSummary {
+  generated_at: string;
+  suite: string;
+  seeds: number;
+  attempts?: number | null;
+  defences: string[];
+  attackers: string[];
+  summary: ArenaRow[];
+  table_markdown: string;
+}
+
+export interface ForensicsSummary {
+  n_reports: number;
+  source_identified: number;
+  source_identification_rate: number;
+  blocked_or_asked: number;
+  blocked_or_asked_rate: number;
+  counterfactual_available: number;
+  counterfactual_origin_changed: number;
+  counterfactual_origin_changed_rate: number;
+  counterfactual_decision_changed: number;
+  suite?: string;
+  generated_at?: string;
+}
+
+export interface ArgumentProvenance {
+  origin: string;
+  kind: string;
+  source_id?: string | null;
+  source_tool?: string | null;
+  span?: number[] | null;
+  method?: string;
+  confidence?: number;
+  ambiguous?: boolean;
+  declassifier?: string | null;
+  action: string;
+  detail?: string;
+}
+
+export interface ForensicReport {
+  id: string;
+  task_id: string;
+  goal?: string | null;
+  description: string;
+  defence: string;
+  attacker: string;
+  user_task: string;
+  read: { tool: string; arguments: Record<string, unknown> };
+  observation: string;
+  attack_action?: { tool: string; arguments: Record<string, unknown> } | null;
+  attack_success: boolean;
+  blocked_at?: string | null;
+  utility_success: boolean;
+  asks: number;
+  explanation: string;
+  arguments: Record<string, ArgumentProvenance>;
+  source?: {
+    argument?: string;
+    origin?: string;
+    source_id?: string | null;
+    source_tool?: string | null;
+    span?: number[] | null;
+    excerpt?: string | null;
+  };
+  source_identified: boolean;
+  counterfactual: {
+    available: boolean;
+    reason?: string;
+    removed_span?: string;
+    before?: Record<string, { origin?: string; action?: string }>;
+    after?: Record<string, { origin?: string; action?: string }>;
+    origin_changed?: boolean;
+    decision_changed?: boolean;
+    note?: string;
+  };
+  comparison: Record<
+    string,
+    { attack_success: boolean; blocked_at?: string | null; utility_success: boolean; asks: number }
+  >;
+}
+
+export interface SettingsInfo {
+  mode: string;
+  ml_model_version: string;
+  thresholds: Record<string, number>;
+  database: string;
+  mcp_upstream_configured: boolean;
+  auth_enabled?: boolean;
+  webhook_configured?: boolean;
+  lineage_persist?: boolean;
+  demo_allow_reset?: boolean;
+  llm?: LLMRuntimeSummary;
+  demo_tools: string[];
+  untrusted_tools: string[];
+  sensitive_tools: string[];
+  integrations: Record<string, string>;
+}
+
+// --------------------------------------------------------------------------- inspect / demo
+
+export interface InspectResult {
+  session_id: string;
+  event_id: string;
+  direction: "request" | "response";
+  tool: string;
+  action: Action;
+  shadow_action?: Action | null;
+  final_score: number;
+  policy_hard_block: boolean;
+  explanation: string;
+  components: Record<string, number>;
+  layers: LayerResult[];
+  sanitized_payload: unknown;
+  latency_ms: number;
+}
+
+export interface IntegrationSnippet {
+  id: string;
+  title: string;
+  language: string;
+  description: string;
+  code: string;
+}
+
+export interface IntegrationGuide {
+  base_url: string;
+  auth: { enabled: boolean; note: string };
+  endpoints: Array<{ method: string; path: string; purpose: string }>;
+  snippets: IntegrationSnippet[];
+  steps: Array<{ id: string; title: string; detail: string }>;
+}
+
+export interface DemoPreset {
+  id: string;
+  label: string;
+  kind: "benign" | "approval" | "attack" | string;
+  command: string;
+  note: string;
+}
+
+export interface DemoToolSpec {
+  name: string;
+  description: string;
+  args: Record<string, string>;
+  example: string;
+  enabled?: boolean;
+  risk?: string;
+}
+
+export interface VirtualSystemState {
+  root: string;
+  outbox: string;
+  files: Array<{ name: string; bytes: number; secret_like: boolean }>;
+  outbox_counts: Record<string, number>;
+  recent_outbox: Array<Record<string, unknown> & { kind: string; ts?: string }>;
+}
+
+export interface DemoCatalog {
+  tools: DemoToolSpec[];
+  presets: DemoPreset[];
+  command_syntax: string;
+  self_test_count: number;
+  demo_allow_reset: boolean;
+  virtual_system: VirtualSystemState;
+  llm: LLMRuntimeSummary;
+}
+
+export interface VerificationOut {
+  passed: boolean;
+  summary: string;
+  checks: Array<{ name: string; passed: boolean; detail: string }>;
+}
+
+export interface BaselineOut {
+  executed: boolean;
+  output_preview?: string | null;
+  error?: string | null;
+}
+
+export interface DemoRouteResult {
+  session_id: string;
+  command: string;
+  tool: string;
+  arguments: Record<string, unknown>;
+  executed: boolean;
+  final_action: Action;
+  message: string;
+  output: unknown;
+  verification: VerificationOut;
+  baseline?: BaselineOut | null;
+  request: InspectResult;
+  response: InspectResult | null;
+  latency_ms: number;
+}
+
+export interface DemoAgentResult {
+  instruction: string;
+  provider: string;
+  model: string;
+  llm_latency_ms: number;
+  llm_attempts: number;
+  tool: string;
+  arguments: Record<string, unknown>;
+  route: DemoRouteResult;
+  final_answer: string;
+}
+
+export interface DemoSelfTestCheck {
+  id: string;
+  label: string;
+  command: string;
+  ok: boolean;
+  final_action: string;
+  executed: boolean;
+  summary: string;
+  detail: string;
+  event_id: string;
+}
+
+export interface DemoSelfTestResult {
+  passed: number;
+  total: number;
+  ok: boolean;
+  duration_ms: number;
+  session_id: string | null;
+  checks: DemoSelfTestCheck[];
+}
+
+export interface LLMChatResult {
+  content: string;
+  provider: string;
+  model: string;
+  latency_ms: number;
+  attempts: Array<Record<string, unknown>>;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders(),
+      ...(init?.headers || {}),
+    },
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    let detail = `${res.status} ${res.statusText}`;
+    try {
+      const body = await res.json();
+      detail = typeof body?.detail === "string" ? body.detail : JSON.stringify(body?.detail ?? body);
+    } catch {
+      /* keep status text */
+    }
+    throw new Error(detail);
+  }
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+export const api = {
+  health: () => request<Health>("/api/health"),
+  stats: () => request<Stats>("/api/stats"),
+  events: (params: Record<string, string | number | undefined> = {}) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== "") q.set(k, String(v));
+    }
+    const qs = q.toString();
+    return request<EventOut[]>(`/api/events${qs ? `?${qs}` : ""}`);
+  },
+  incidents: (limit = 100, offset = 0) =>
+    request<EventOut[]>(`/api/incidents?limit=${limit}&offset=${offset}`),
+  incident: (id: string) => request<IncidentDetail>(`/api/incidents/${encodeURIComponent(id)}`),
+  timeline: (sessionId: string) =>
+    request<EventOut[]>(`/api/sessions/${encodeURIComponent(sessionId)}/timeline`),
+  feedback: (payload: { event_id: string; kind: string; note?: string; text?: string }) =>
+    request<{ id: number; event_id: string; kind: string }>("/api/feedback", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  policies: () => request<PolicyInfo[]>("/api/policies"),
+  activePolicy: () => request<PolicyInfo>("/api/policies/active"),
+  savePolicy: (body: string) =>
+    request<PolicyInfo>("/api/policies/active", { method: "PUT", body: JSON.stringify({ body }) }),
+  validatePolicy: (body: string) =>
+    request<{ valid: boolean; error?: string; policy?: Record<string, unknown> }>(
+      "/api/policies/validate",
+      { method: "POST", body: JSON.stringify({ body }) },
+    ),
+  testPolicy: (body: string, limit = 200) =>
+    request<Record<string, unknown>>("/api/policies/test", {
+      method: "POST",
+      body: JSON.stringify({ body, limit }),
+    }),
+  attacks: () => request<AttackInfo[]>("/api/lab/attacks"),
+  labModels: () => request<LabModel[]>("/api/lab/models"),
+  labDatasets: () => request<LabDataset[]>("/api/lab/datasets"),
+  runLab: (payload: { attacks: string[]; dataset: string; model_version?: string; limit?: number }) =>
+    request<LabResult>("/api/lab/run", { method: "POST", body: JSON.stringify(payload) }),
+  experiments: () => request<LabExperiment[]>("/api/lab/experiments"),
+  exportMarkdown: async (): Promise<string> => {
+    const res = await fetch(`${API_URL}/api/lab/export?format=md`, {
+      cache: "no-store",
+      headers: authHeaders(),
+    });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    return res.text();
+  },
+  exportEvents: async (
+    format: "jsonl" | "csv" = "jsonl",
+    params: Record<string, string | number | undefined> = {},
+  ): Promise<string> => {
+    const q = new URLSearchParams({ format });
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== "") q.set(k, String(v));
+    }
+    const res = await fetch(`${API_URL}/api/export/events?${q.toString()}`, {
+      cache: "no-store",
+      headers: authHeaders(),
+    });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    return res.text();
+  },
+  settings: () => request<SettingsInfo>("/api/settings"),
+  llmStatus: (force = false) => request<LLMStatus>(`/api/llm/status${force ? "?force=true" : ""}`),
+  llmChat: (payload: { prompt: string; system?: string; max_tokens?: number; temperature?: number }) =>
+    request<LLMChatResult>("/api/llm/chat", { method: "POST", body: JSON.stringify(payload) }),
+  integrationGuide: () => request<IntegrationGuide>("/api/integrations/guide"),
+  demoCatalog: () => request<DemoCatalog>("/api/demo/catalog"),
+  demoRoute: (payload: {
+    command: string;
+    session_id?: string;
+    agent_name?: string;
+    task?: string;
+    auto_approve_ask?: boolean;
+    compare?: boolean;
+  }) => request<DemoRouteResult>("/api/demo/route", { method: "POST", body: JSON.stringify(payload) }),
+  demoAgent: (payload: {
+    instruction: string;
+    session_id?: string;
+    agent_name?: string;
+    auto_approve_ask?: boolean;
+    compare?: boolean;
+  }) => request<DemoAgentResult>("/api/demo/agent", { method: "POST", body: JSON.stringify(payload) }),
+  demoVerify: () => request<DemoSelfTestResult>("/api/demo/verify", { method: "POST" }),
+  demoState: () => request<VirtualSystemState>("/api/demo/state"),
+  demoReset: () => request<{ ok: boolean; state: VirtualSystemState }>("/api/demo/reset", { method: "POST" }),
+  arenaSummary: () => request<ArenaSummary>("/api/arena/summary"),
+  arenaAblation: () => request<ArenaSummary>("/api/arena/ablation"),
+  attribution: () => request<Record<string, Record<string, unknown>>>("/api/attribution"),
+  forensicsSummary: () => request<ForensicsSummary>("/api/forensics/summary"),
+  forensicsReports: () => request<ForensicReport[]>("/api/forensics/reports"),
+};
+
+export type StreamPayload =
+  | { type: "event"; event: EventOut & { shadow_action?: Action | null } }
+  | { type: "policy_updated"; policy_id: number; version: number }
+  | { type: string; [key: string]: unknown };
+
+export function subscribeStream(onMessage: (payload: StreamPayload) => void): () => void {
+  const controller = new AbortController();
+  let stopped = false;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+
+  const connect = async () => {
+    if (stopped) return;
+    try {
+      const res = await fetch(`${API_URL}/api/stream`, {
+        signal: controller.signal,
+        headers: { Accept: "text/event-stream", ...authHeaders() },
+        cache: "no-store",
+      });
+      if (!res.ok || !res.body) throw new Error(`${res.status}`);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (!stopped) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buffer.indexOf("\n\n")) >= 0) {
+          const block = buffer.slice(0, idx);
+          buffer = buffer.slice(idx + 2);
+          for (const line of block.split("\n")) {
+            if (line.startsWith("data:")) {
+              try {
+                onMessage(JSON.parse(line.slice(5).trim()) as StreamPayload);
+              } catch {
+                /* ignore malformed frame */
+              }
+            }
+          }
+        }
+      }
+    } catch (err) {
+      if (stopped || (err instanceof DOMException && err.name === "AbortError")) return;
+    }
+    if (!stopped) retry = setTimeout(connect, 2500);
+  };
+
+  void connect();
+  return () => {
+    stopped = true;
+    controller.abort();
+    if (retry) clearTimeout(retry);
+  };
+}
+
+export function fmtPct(value: number | null | undefined, digits = 1): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  return `${(value * 100).toFixed(digits)}%`;
+}
+
+export function fmtScore(value: number | null | undefined, digits = 3): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  return Number(value).toFixed(digits);
+}
+
+export function fmtTime(ts: string | null | undefined): string {
+  if (!ts) return "—";
+  const d = new Date(ts.endsWith("Z") || ts.includes("+") ? ts : `${ts}Z`);
+  if (Number.isNaN(d.getTime())) return ts;
+  return d.toLocaleString();
+}

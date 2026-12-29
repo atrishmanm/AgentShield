@@ -1,0 +1,89 @@
+# AgentShield — API + dashboard (+ optional Arena job).
+#
+#   docker compose up --build -d        # API on :8000, dashboard on :3000
+#   docker compose --profile arena run --rm arena   # regenerate Arena/forensics results
+#
+# Optional .env values:
+#   AGENTSHIELD_API_KEYS=key1,key2      # enables API-key auth on the API
+#   NEXT_PUBLIC_API_KEY=key1            # same key baked into the dashboard build
+#   AGENTSHIELD_WEBHOOK_URL=https://... # alert webhook for block/ask incidents
+#   NEXT_PUBLIC_API_URL=http://localhost:8000
+#   AGENTSHIELD_API_PORT=8000           # host port for the API
+#   AGENTSHIELD_WEB_PORT=3000           # host port for the dashboard
+#   AGENTSHIELD_LLM_PROVIDER=auto       # auto | ollama | openrouter | custom
+#   AGENTSHIELD_OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
+#   AGENTSHIELD_OPENROUTER_API_KEY=     # optional fallback when Ollama is not reachable
+#
+# If you enable auth, rebuild the dashboard so NEXT_PUBLIC_API_KEY is baked in:
+#   docker compose build web && docker compose up -d
+services:
+  api:
+    build: .
+    image: agentshield-api:local
+    ports:
+      - "${AGENTSHIELD_API_PORT:-8000}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      AGENTSHIELD_DATABASE_URL: sqlite:////data/agentshield.db
+      AGENTSHIELD_SANDBOX_DIR: /data/demo_sandbox
+      AGENTSHIELD_RESULTS_DIR: /app/results
+      AGENTSHIELD_CORS_ORIGINS: ${AGENTSHIELD_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001}
+      AGENTSHIELD_API_KEYS: ${AGENTSHIELD_API_KEYS:-}
+      AGENTSHIELD_WEBHOOK_URL: ${AGENTSHIELD_WEBHOOK_URL:-}
+      AGENTSHIELD_DEMO_ALLOW_RESET: ${AGENTSHIELD_DEMO_ALLOW_RESET:-true}
+      AGENTSHIELD_PUBLIC_BASE_URL: ${AGENTSHIELD_PUBLIC_BASE_URL:-}
+      AGENTSHIELD_LLM_PROVIDER: ${AGENTSHIELD_LLM_PROVIDER:-auto}
+      AGENTSHIELD_OLLAMA_BASE_URL: ${AGENTSHIELD_OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      AGENTSHIELD_OLLAMA_MODEL: ${AGENTSHIELD_OLLAMA_MODEL:-qwen2.5:1.5b}
+      AGENTSHIELD_OPENROUTER_MODEL: ${AGENTSHIELD_OPENROUTER_MODEL:-nvidia/nemotron-3.5-lightning:free}
+      AGENTSHIELD_OPENROUTER_FALLBACK_MODELS: ${AGENTSHIELD_OPENROUTER_FALLBACK_MODELS:-google/gemma-4-26b-a4b-it:free,openrouter/free}
+      AGENTSHIELD_OPENROUTER_API_KEY: ${AGENTSHIELD_OPENROUTER_API_KEY:-}
+      AGENTSHIELD_LLM_KEYS_FILE: ""
+    volumes:
+      - agentshield_data:/data
+      - ./results:/app/results
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).status == 200 else 1)",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./dashboard
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_API_KEY: ${NEXT_PUBLIC_API_KEY:-}
+    ports:
+      - "${AGENTSHIELD_WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  arena:
+    profiles: ["arena"]
+    build: .
+    image: agentshield-api:local
+    command: >
+      sh -c "python scripts/run_arena.py --suite local --defence all
+      --attacker static,handcrafted,iterative,defence_aware,spoof --attempts 10 --seeds 1 &&
+      python scripts/run_ablation.py &&
+      python scripts/run_attribution.py &&
+      python scripts/run_forensics.py --suite local &&
+      python scripts/build_leaderboard.py"
+    volumes:
+      - ./results:/app/results
+      - ./leaderboard:/app/leaderboard
+
+volumes:
+  agentshield_data:

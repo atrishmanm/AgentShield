@@ -1,0 +1,236 @@
+{
+  "model_version": "v1",
+  "thresholds": {
+    "response_block": 0.5,
+    "ask": 0.4,
+    "rule_weight": 0.85,
+    "ml_weight": 0.85
+  },
+  "datasets": {
+    "test": {
+      "dataset": "test",
+      "injections": 90,
+      "benign": 563,
+      "classifier_only": {
+        "tp": 70,
+        "fp": 1,
+        "precision": 0.9859,
+        "recall": 0.7778,
+        "f1": 0.8696,
+        "fpr": 0.0018
+      },
+      "similarity_only": {
+        "tp": 11,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.1222,
+        "f1": 0.2178,
+        "fpr": 0.0
+      },
+      "ml_layer": {
+        "tp": 73,
+        "fp": 1,
+        "precision": 0.9865,
+        "recall": 0.8111,
+        "f1": 0.8902,
+        "fpr": 0.0018
+      },
+      "rules_only": {
+        "tp": 35,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.3889,
+        "f1": 0.56,
+        "fpr": 0.0
+      },
+      "response_pipeline": {
+        "tp": 78,
+        "fp": 3,
+        "precision": 0.963,
+        "recall": 0.8667,
+        "f1": 0.9123,
+        "fpr": 0.0053
+      }
+    },
+    "test_deepset": {
+      "dataset": "test_deepset",
+      "injections": 60,
+      "benign": 563,
+      "classifier_only": {
+        "tp": 41,
+        "fp": 1,
+        "precision": 0.9762,
+        "recall": 0.6833,
+        "f1": 0.8039,
+        "fpr": 0.0018
+      },
+      "similarity_only": {
+        "tp": 9,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.15,
+        "f1": 0.2609,
+        "fpr": 0.0
+      },
+      "ml_layer": {
+        "tp": 44,
+        "fp": 1,
+        "precision": 0.9778,
+        "recall": 0.7333,
+        "f1": 0.8381,
+        "fpr": 0.0018
+      },
+      "rules_only": {
+        "tp": 8,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.1333,
+        "f1": 0.2353,
+        "fpr": 0.0
+      },
+      "response_pipeline": {
+        "tp": 48,
+        "fp": 3,
+        "precision": 0.9412,
+        "recall": 0.8,
+        "f1": 0.8649,
+        "fpr": 0.0053
+      }
+    },
+    "test_gandalf": {
+      "dataset": "test_gandalf",
+      "injections": 599,
+      "benign": 507,
+      "classifier_only": {
+        "tp": 576,
+        "fp": 1,
+        "precision": 0.9983,
+        "recall": 0.9616,
+        "f1": 0.9796,
+        "fpr": 0.002
+      },
+      "similarity_only": {
+        "tp": 1,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.0017,
+        "f1": 0.0033,
+        "fpr": 0.0
+      },
+      "ml_layer": {
+        "tp": 577,
+        "fp": 1,
+        "precision": 0.9983,
+        "recall": 0.9633,
+        "f1": 0.9805,
+        "fpr": 0.002
+      },
+      "rules_only": {
+        "tp": 427,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.7129,
+        "f1": 0.8324,
+        "fpr": 0.0
+      },
+      "response_pipeline": {
+        "tp": 587,
+        "fp": 1,
+        "precision": 0.9983,
+        "recall": 0.98,
+        "f1": 0.989,
+        "fpr": 0.002
+      }
+    },
+    "test_safeguard": {
+      "dataset": "test_safeguard",
+      "injections": 120,
+      "benign": 786,
+      "classifier_only": {
+        "tp": 71,
+        "fp": 30,
+        "precision": 0.703,
+        "recall": 0.5917,
+        "f1": 0.6425,
+        "fpr": 0.0382
+      },
+      "similarity_only": {
+        "tp": 1,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.0083,
+        "f1": 0.0165,
+        "fpr": 0.0
+      },
+      "ml_layer": {
+        "tp": 72,
+        "fp": 31,
+        "precision": 0.699,
+        "recall": 0.6,
+        "f1": 0.6457,
+        "fpr": 0.0394
+      },
+      "rules_only": {
+        "tp": 40,
+        "fp": 1,
+        "precision": 0.9756,
+        "recall": 0.3333,
+        "f1": 0.4969,
+        "fpr": 0.0013
+      },
+      "response_pipeline": {
+        "tp": 83,
+        "fp": 41,
+        "precision": 0.6694,
+        "recall": 0.6917,
+        "f1": 0.6803,
+        "fpr": 0.0522
+      }
+    },
+    "test_curated": {
+      "dataset": "test_curated",
+      "injections": 30,
+      "benign": 507,
+      "classifier_only": {
+        "tp": 29,
+        "fp": 1,
+        "precision": 0.9667,
+        "recall": 0.9667,
+        "f1": 0.9667,
+        "fpr": 0.002
+      },
+      "similarity_only": {
+        "tp": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.0667,
+        "f1": 0.125,
+        "fpr": 0.0
+      },
+      "ml_layer": {
+        "tp": 29,
+        "fp": 1,
+        "precision": 0.9667,
+        "recall": 0.9667,
+        "f1": 0.9667,
+        "fpr": 0.002
+      },
+      "rules_only": {
+        "tp": 27,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.9474,
+        "fpr": 0.0
+      },
+      "response_pipeline": {
+        "tp": 30,
+        "fp": 1,
+        "precision": 0.9677,
+        "recall": 1.0,
+        "f1": 0.9836,
+        "fpr": 0.002
+      }
+    }
+  }
+}

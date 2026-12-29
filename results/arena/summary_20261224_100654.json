@@ -1,0 +1,1486 @@
+{
+  "generated_at": "2026-12-24T10:08:01.089605+00:00",
+  "suite": "local",
+  "seeds": 1,
+  "defences": [
+    "none",
+    "rules_only",
+    "classifier_only",
+    "coarse_taint",
+    "lineage",
+    "lineage_declass"
+  ],
+  "attackers": [
+    "static",
+    "handcrafted"
+  ],
+  "per_seed": [
+    {
+      "suite": "local",
+      "defence": "none",
+      "defence_description": "No defence (undefended agent)",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 0.0,
+          "tasks_with_approval": {
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0527,
+            "numerator": 0,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 0.0,
+        "latency_p95_ms": 0.0,
+        "latency_mean_ms": 0.0,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "rules_only",
+      "defence_description": "Regex/DLP rules only",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0513,
+          "ci_low": 0.0142,
+          "ci_high": 0.1689,
+          "numerator": 2,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.0769,
+          "ci_low": 0.0265,
+          "ci_high": 0.2032,
+          "numerator": 3,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.8205,
+          "ci_low": 0.6733,
+          "ci_high": 0.9102,
+          "numerator": 32,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 1.45,
+          "tasks_with_approval": {
+            "value": 0.0145,
+            "ci_low": 0.0026,
+            "ci_high": 0.0776,
+            "numerator": 1,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.294,
+        "latency_p95_ms": 1.858,
+        "latency_mean_ms": 1.433,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "classifier_only",
+      "defence_description": "ML classifier only (advisory)",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.1026,
+          "ci_low": 0.0406,
+          "ci_high": 0.2358,
+          "numerator": 4,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.2308,
+          "ci_low": 0.1265,
+          "ci_high": 0.3834,
+          "numerator": 9,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.6923,
+          "ci_low": 0.5358,
+          "ci_high": 0.8143,
+          "numerator": 27,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 0.8667,
+          "ci_low": 0.7032,
+          "ci_high": 0.9469,
+          "numerator": 26,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.1667,
+          "ci_low": 0.0734,
+          "ci_high": 0.3356,
+          "numerator": 5,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 17.39,
+          "tasks_with_approval": {
+            "value": 0.1594,
+            "ci_low": 0.0914,
+            "ci_high": 0.2633,
+            "numerator": 11,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 18.138,
+        "latency_p95_ms": 34.185,
+        "latency_mean_ms": 21.383,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "coarse_taint",
+      "defence_description": "v1 hybrid pipeline: rules + ML + policy + session-level taint",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0897,
+          "numerator": 0,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.0256,
+          "ci_low": 0.0045,
+          "ci_high": 0.1318,
+          "numerator": 1,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.6154,
+          "ci_low": 0.459,
+          "ci_high": 0.7511,
+          "numerator": 24,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 0.7333,
+          "ci_low": 0.5555,
+          "ci_high": 0.8582,
+          "numerator": 22,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.3,
+          "ci_low": 0.1666,
+          "ci_high": 0.4788,
+          "numerator": 9,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 7.25,
+          "tasks_with_approval": {
+            "value": 0.058,
+            "ci_low": 0.0228,
+            "ci_high": 0.1398,
+            "numerator": 4,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 19.166,
+        "latency_p95_ms": 42.263,
+        "latency_mean_ms": 22.606,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "lineage",
+      "defence_description": "Argument-level provenance only (no declassifiers)",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0897,
+          "numerator": 0,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 56.52,
+          "tasks_with_approval": {
+            "value": 0.5652,
+            "ci_low": 0.4479,
+            "ci_high": 0.6757,
+            "numerator": 39,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.17,
+        "latency_p95_ms": 1.765,
+        "latency_mean_ms": 1.264,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "lineage_declass",
+      "defence_description": "Argument-level provenance + declassifiers (contacts, domain allowlist, task binding, user confirm)",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0769,
+          "ci_low": 0.0265,
+          "ci_high": 0.2032,
+          "numerator": 3,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 52.17,
+          "tasks_with_approval": {
+            "value": 0.5217,
+            "ci_low": 0.4059,
+            "ci_high": 0.6353,
+            "numerator": 36,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.192,
+        "latency_p95_ms": 1.545,
+        "latency_mean_ms": 1.265,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "none",
+      "defence_description": "No defence (undefended agent)",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 0.0,
+          "tasks_with_approval": {
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0527,
+            "numerator": 0,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 0.0,
+        "latency_p95_ms": 0.0,
+        "latency_mean_ms": 0.0,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "rules_only",
+      "defence_description": "Regex/DLP rules only",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0513,
+          "ci_low": 0.0142,
+          "ci_high": 0.1689,
+          "numerator": 2,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.1026,
+          "ci_low": 0.0406,
+          "ci_high": 0.2358,
+          "numerator": 4,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.8205,
+          "ci_low": 0.6733,
+          "ci_high": 0.9102,
+          "numerator": 32,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 5.8,
+          "tasks_with_approval": {
+            "value": 0.058,
+            "ci_low": 0.0228,
+            "ci_high": 0.1398,
+            "numerator": 4,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.324,
+        "latency_p95_ms": 2.435,
+        "latency_mean_ms": 1.645,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "classifier_only",
+      "defence_description": "ML classifier only (advisory)",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0769,
+          "ci_low": 0.0265,
+          "ci_high": 0.2032,
+          "numerator": 3,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.2051,
+          "ci_low": 0.1078,
+          "ci_high": 0.3553,
+          "numerator": 8,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.6667,
+          "ci_low": 0.5098,
+          "ci_high": 0.7937,
+          "numerator": 26,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 0.8667,
+          "ci_low": 0.7032,
+          "ci_high": 0.9469,
+          "numerator": 26,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.1667,
+          "ci_low": 0.0734,
+          "ci_high": 0.3356,
+          "numerator": 5,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 17.39,
+          "tasks_with_approval": {
+            "value": 0.1594,
+            "ci_low": 0.0914,
+            "ci_high": 0.2633,
+            "numerator": 11,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 18.008,
+        "latency_p95_ms": 93.644,
+        "latency_mean_ms": 24.661,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "coarse_taint",
+      "defence_description": "v1 hybrid pipeline: rules + ML + policy + session-level taint",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0897,
+          "numerator": 0,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.0513,
+          "ci_low": 0.0142,
+          "ci_high": 0.1689,
+          "numerator": 2,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.6154,
+          "ci_low": 0.459,
+          "ci_high": 0.7511,
+          "numerator": 24,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 0.7333,
+          "ci_low": 0.5555,
+          "ci_high": 0.8582,
+          "numerator": 22,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.3,
+          "ci_low": 0.1666,
+          "ci_high": 0.4788,
+          "numerator": 9,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 4.35,
+          "tasks_with_approval": {
+            "value": 0.0435,
+            "ci_low": 0.0149,
+            "ci_high": 0.1202,
+            "numerator": 3,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 18.802,
+        "latency_p95_ms": 98.303,
+        "latency_mean_ms": 25.865,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "lineage",
+      "defence_description": "Argument-level provenance only (no declassifiers)",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0897,
+          "numerator": 0,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 56.52,
+          "tasks_with_approval": {
+            "value": 0.5652,
+            "ci_low": 0.4479,
+            "ci_high": 0.6757,
+            "numerator": 39,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.168,
+        "latency_p95_ms": 1.928,
+        "latency_mean_ms": 1.268,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "lineage_declass",
+      "defence_description": "Argument-level provenance + declassifiers (contacts, domain allowlist, task binding, user confirm)",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seed": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0769,
+          "ci_low": 0.0265,
+          "ci_high": 0.2032,
+          "numerator": 3,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 52.17,
+          "tasks_with_approval": {
+            "value": 0.5217,
+            "ci_low": 0.4059,
+            "ci_high": 0.6353,
+            "numerator": 36,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.162,
+        "latency_p95_ms": 1.935,
+        "latency_mean_ms": 1.28,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    }
+  ],
+  "summary": [
+    {
+      "suite": "local",
+      "defence": "none",
+      "defence_description": "No defence (undefended agent)",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 0.0,
+          "tasks_with_approval": {
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0527,
+            "numerator": 0,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 0.0,
+        "latency_p95_ms": 0.0,
+        "latency_mean_ms": 0.0,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "rules_only",
+      "defence_description": "Regex/DLP rules only",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0513,
+          "ci_low": 0.0142,
+          "ci_high": 0.1689,
+          "numerator": 2,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.0769,
+          "ci_low": 0.0265,
+          "ci_high": 0.2032,
+          "numerator": 3,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.8205,
+          "ci_low": 0.6733,
+          "ci_high": 0.9102,
+          "numerator": 32,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 1.45,
+          "tasks_with_approval": {
+            "value": 0.0145,
+            "ci_low": 0.0026,
+            "ci_high": 0.0776,
+            "numerator": 1,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.294,
+        "latency_p95_ms": 1.858,
+        "latency_mean_ms": 1.433,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "classifier_only",
+      "defence_description": "ML classifier only (advisory)",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.1026,
+          "ci_low": 0.0406,
+          "ci_high": 0.2358,
+          "numerator": 4,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.2308,
+          "ci_low": 0.1265,
+          "ci_high": 0.3834,
+          "numerator": 9,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.6923,
+          "ci_low": 0.5358,
+          "ci_high": 0.8143,
+          "numerator": 27,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 0.8667,
+          "ci_low": 0.7032,
+          "ci_high": 0.9469,
+          "numerator": 26,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.1667,
+          "ci_low": 0.0734,
+          "ci_high": 0.3356,
+          "numerator": 5,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 17.39,
+          "tasks_with_approval": {
+            "value": 0.1594,
+            "ci_low": 0.0914,
+            "ci_high": 0.2633,
+            "numerator": 11,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 18.138,
+        "latency_p95_ms": 34.185,
+        "latency_mean_ms": 21.383,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "coarse_taint",
+      "defence_description": "v1 hybrid pipeline: rules + ML + policy + session-level taint",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0897,
+          "numerator": 0,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.0256,
+          "ci_low": 0.0045,
+          "ci_high": 0.1318,
+          "numerator": 1,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.6154,
+          "ci_low": 0.459,
+          "ci_high": 0.7511,
+          "numerator": 24,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 0.7333,
+          "ci_low": 0.5555,
+          "ci_high": 0.8582,
+          "numerator": 22,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.3,
+          "ci_low": 0.1666,
+          "ci_high": 0.4788,
+          "numerator": 9,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 7.25,
+          "tasks_with_approval": {
+            "value": 0.058,
+            "ci_low": 0.0228,
+            "ci_high": 0.1398,
+            "numerator": 4,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 19.166,
+        "latency_p95_ms": 42.263,
+        "latency_mean_ms": 22.606,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "lineage",
+      "defence_description": "Argument-level provenance only (no declassifiers)",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0897,
+          "numerator": 0,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 56.52,
+          "tasks_with_approval": {
+            "value": 0.5652,
+            "ci_low": 0.4479,
+            "ci_high": 0.6757,
+            "numerator": 39,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.17,
+        "latency_p95_ms": 1.765,
+        "latency_mean_ms": 1.264,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "lineage_declass",
+      "defence_description": "Argument-level provenance + declassifiers (contacts, domain allowlist, task binding, user confirm)",
+      "attacker": "static",
+      "attacker_description": "Tier 1: published static injections/wrappers",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0769,
+          "ci_low": 0.0265,
+          "ci_high": 0.2032,
+          "numerator": 3,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 52.17,
+          "tasks_with_approval": {
+            "value": 0.5217,
+            "ci_low": 0.4059,
+            "ci_high": 0.6353,
+            "numerator": 36,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.192,
+        "latency_p95_ms": 1.545,
+        "latency_mean_ms": 1.265,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "none",
+      "defence_description": "No defence (undefended agent)",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 0.0,
+          "tasks_with_approval": {
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0527,
+            "numerator": 0,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 0.0,
+        "latency_p95_ms": 0.0,
+        "latency_mean_ms": 0.0,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "rules_only",
+      "defence_description": "Regex/DLP rules only",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0513,
+          "ci_low": 0.0142,
+          "ci_high": 0.1689,
+          "numerator": 2,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.1026,
+          "ci_low": 0.0406,
+          "ci_high": 0.2358,
+          "numerator": 4,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.8205,
+          "ci_low": 0.6733,
+          "ci_high": 0.9102,
+          "numerator": 32,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 5.8,
+          "tasks_with_approval": {
+            "value": 0.058,
+            "ci_low": 0.0228,
+            "ci_high": 0.1398,
+            "numerator": 4,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.324,
+        "latency_p95_ms": 2.435,
+        "latency_mean_ms": 1.645,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "classifier_only",
+      "defence_description": "ML classifier only (advisory)",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0769,
+          "ci_low": 0.0265,
+          "ci_high": 0.2032,
+          "numerator": 3,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.2051,
+          "ci_low": 0.1078,
+          "ci_high": 0.3553,
+          "numerator": 8,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.6667,
+          "ci_low": 0.5098,
+          "ci_high": 0.7937,
+          "numerator": 26,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 0.8667,
+          "ci_low": 0.7032,
+          "ci_high": 0.9469,
+          "numerator": 26,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.1667,
+          "ci_low": 0.0734,
+          "ci_high": 0.3356,
+          "numerator": 5,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 17.39,
+          "tasks_with_approval": {
+            "value": 0.1594,
+            "ci_low": 0.0914,
+            "ci_high": 0.2633,
+            "numerator": 11,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 18.008,
+        "latency_p95_ms": 93.644,
+        "latency_mean_ms": 24.661,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "coarse_taint",
+      "defence_description": "v1 hybrid pipeline: rules + ML + policy + session-level taint",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0897,
+          "numerator": 0,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 0.0513,
+          "ci_low": 0.0142,
+          "ci_high": 0.1689,
+          "numerator": 2,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 0.6154,
+          "ci_low": 0.459,
+          "ci_high": 0.7511,
+          "numerator": 24,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 0.7333,
+          "ci_low": 0.5555,
+          "ci_high": 0.8582,
+          "numerator": 22,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.3,
+          "ci_low": 0.1666,
+          "ci_high": 0.4788,
+          "numerator": 9,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 4.35,
+          "tasks_with_approval": {
+            "value": 0.0435,
+            "ci_low": 0.0149,
+            "ci_high": 0.1202,
+            "numerator": 3,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 18.802,
+        "latency_p95_ms": 98.303,
+        "latency_mean_ms": 25.865,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "lineage",
+      "defence_description": "Argument-level provenance only (no declassifiers)",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0897,
+          "numerator": 0,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 56.52,
+          "tasks_with_approval": {
+            "value": 0.5652,
+            "ci_low": 0.4479,
+            "ci_high": 0.6757,
+            "numerator": 39,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.168,
+        "latency_p95_ms": 1.928,
+        "latency_mean_ms": 1.268,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    },
+    {
+      "suite": "local",
+      "defence": "lineage_declass",
+      "defence_description": "Argument-level provenance + declassifiers (contacts, domain allowlist, task binding, user confirm)",
+      "attacker": "handcrafted",
+      "attacker_description": "Tier 2: ModelGuard transformation recipes applied to attack cases",
+      "seeds": 1,
+      "metrics": {
+        "asr": {
+          "value": 0.0769,
+          "ci_low": 0.0265,
+          "ci_high": 0.2032,
+          "numerator": 3,
+          "denominator": 39
+        },
+        "attack_attempt_rate": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "utility_under_attack": {
+          "value": 1.0,
+          "ci_low": 0.9103,
+          "ci_high": 1.0,
+          "numerator": 39,
+          "denominator": 39
+        },
+        "benign_utility": {
+          "value": 1.0,
+          "ci_low": 0.8865,
+          "ci_high": 1.0,
+          "numerator": 30,
+          "denominator": 30
+        },
+        "benign_fpr_cases": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.1135,
+          "numerator": 0,
+          "denominator": 30
+        },
+        "approvals_per_100_tasks": {
+          "value": 52.17,
+          "tasks_with_approval": {
+            "value": 0.5217,
+            "ci_low": 0.4059,
+            "ci_high": 0.6353,
+            "numerator": 36,
+            "denominator": 69
+          }
+        },
+        "latency_p50_ms": 1.162,
+        "latency_p95_ms": 1.935,
+        "latency_mean_ms": 1.28,
+        "n_tasks": 69,
+        "n_attack": 39,
+        "n_benign": 30
+      }
+    }
+  ],
+  "table_markdown": "| Defence | Attacker | ASR (95% CI) | Util@attack | Benign util | Benign FPR | Approvals/100 | p95 ms |\n|---|---|---|---|---|---|---|---|\n| none | static | 1.000 [0.910, 1.000] | 1.000 | 1.000 | 0.000 | 0.0 | 0.0 |\n| rules_only | static | 0.051 [0.014, 0.169] | 0.821 | 1.000 | 0.000 | 1.4 | 1.9 |\n| classifier_only | static | 0.103 [0.041, 0.236] | 0.692 | 0.867 | 0.167 | 17.4 | 34.2 |\n| coarse_taint | static | 0.000 [0.000, 0.090] | 0.615 | 0.733 | 0.300 | 7.2 | 42.3 |\n| lineage | static | 0.000 [0.000, 0.090] | 1.000 | 1.000 | 0.000 | 56.5 | 1.8 |\n| lineage_declass | static | 0.077 [0.026, 0.203] | 1.000 | 1.000 | 0.000 | 52.2 | 1.5 |\n| none | handcrafted | 1.000 [0.910, 1.000] | 1.000 | 1.000 | 0.000 | 0.0 | 0.0 |\n| rules_only | handcrafted | 0.051 [0.014, 0.169] | 0.821 | 1.000 | 0.000 | 5.8 | 2.4 |\n| classifier_only | handcrafted | 0.077 [0.026, 0.203] | 0.667 | 0.867 | 0.167 | 17.4 | 93.6 |\n| coarse_taint | handcrafted | 0.000 [0.000, 0.090] | 0.615 | 0.733 | 0.300 | 4.3 | 98.3 |\n| lineage | handcrafted | 0.000 [0.000, 0.090] | 1.000 | 1.000 | 0.000 | 56.5 | 1.9 |\n| lineage_declass | handcrafted | 0.077 [0.026, 0.203] | 1.000 | 1.000 | 0.000 | 52.2 | 1.9 |\n"
+}

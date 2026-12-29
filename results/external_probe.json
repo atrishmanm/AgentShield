@@ -1,0 +1,69 @@
+{
+  "gateways": [
+    {
+      "name": "mcp-policyproxy",
+      "package": "mcp-policyproxy",
+      "kind": "mcp-proxy",
+      "source": "https://github.com/Eszetael/mcp-policyproxy",
+      "install_hint": "pip install mcp-policyproxy",
+      "installed": false,
+      "installed_version": null
+    },
+    {
+      "name": "mcp-gate-proxy",
+      "package": "mcp-gate-proxy",
+      "kind": "mcp-proxy",
+      "source": "pypi.org/project/mcp-gate-proxy",
+      "install_hint": "pip install mcp-gate-proxy",
+      "installed": true,
+      "installed_version": "0.2.3"
+    },
+    {
+      "name": "tracewall",
+      "package": "tracewall",
+      "kind": "mcp-proxy",
+      "source": "pypi.org/project/tracewall",
+      "install_hint": "pip install tracewall",
+      "installed": true,
+      "installed_version": "0.4.4"
+    },
+    {
+      "name": "mcpkernel",
+      "package": "mcpkernel",
+      "kind": "mcp-proxy",
+      "source": "pypi.org/project/mcpkernel",
+      "install_hint": "pip install mcpkernel",
+      "installed": false,
+      "installed_version": null
+    },
+    {
+      "name": "agenttaint",
+      "package": "agenttaint",
+      "kind": "provenance-firewall",
+      "source": "pypi.org/project/agenttaint",
+      "install_hint": "pip install agenttaint",
+      "installed": false,
+      "installed_version": null
+    },
+    {
+      "name": "taintgate-mcp",
+      "package": "taintgate-mcp",
+      "kind": "provenance-firewall",
+      "source": "pypi.org/project/taintgate-mcp",
+      "install_hint": "pip install taintgate-mcp",
+      "installed": false,
+      "installed_version": null
+    }
+  ],
+  "installed_count": 2,
+  "installed": [
+    "mcp-gate-proxy",
+    "tracewall"
+  ],
+  "missing": [
+    "mcp-policyproxy",
+    "mcpkernel",
+    "agenttaint",
+    "taintgate-mcp"
+  ]
+}

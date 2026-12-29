@@ -1,0 +1,53 @@
+from agentshield.lineage.canonical import (
+    canon_text,
+    canonical_account,
+    canonical_email,
+    canonical_path,
+    canonical_url,
+    decode_layers,
+    registrable_domain,
+    value_forms,
+)
+from agentshield.lineage.engine import (
+    DERIVED,
+    TRUSTED_TOOL,
+    UNKNOWN,
+    UNTRUSTED,
+    USER,
+    ArgDecision,
+    LineageEngine,
+    LineageStore,
+    Provenance,
+    SourceRef,
+)
+from agentshield.lineage.policy import (
+    AuthoritySpec,
+    LineagePolicy,
+    load_lineage_policy,
+    parse_lineage_policy,
+)
+
+__all__ = [
+    "ArgDecision",
+    "AuthoritySpec",
+    "DERIVED",
+    "LineageEngine",
+    "LineagePolicy",
+    "LineageStore",
+    "Provenance",
+    "SourceRef",
+    "TRUSTED_TOOL",
+    "UNKNOWN",
+    "UNTRUSTED",
+    "USER",
+    "canon_text",
+    "canonical_account",
+    "canonical_email",
+    "canonical_path",
+    "canonical_url",
+    "decode_layers",
+    "load_lineage_policy",
+    "parse_lineage_policy",
+    "registrable_domain",
+    "value_forms",
+]

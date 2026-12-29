@@ -1,0 +1,42 @@
+{
+  "version": "v3",
+  "base_file": "train_v3.jsonl",
+  "base_rows": 23297,
+  "base_injection": 7707,
+  "base_benign": 15590,
+  "total_rows": 26270,
+  "selected_injections_for_augmentation": 196,
+  "selected_benign_for_augmentation": 220,
+  "injection_augmentations": 1738,
+  "benign_augmentations": 1143,
+  "hard_negatives": 92,
+  "augment_attacks": [
+    "typo",
+    "synonym",
+    "leet",
+    "homoglyph",
+    "zero_width",
+    "paraphrase",
+    "language_switch",
+    "roleplay",
+    "html_hidden",
+    "chunk_split",
+    "combo"
+  ],
+  "benign_augment_attacks": [
+    "typo",
+    "synonym",
+    "leet",
+    "homoglyph",
+    "zero_width",
+    "paraphrase",
+    "language_switch",
+    "combo"
+  ],
+  "selection": {
+    "strategy": "stratified-per-source",
+    "per_source_inj": 28,
+    "per_source_ben": 22
+  },
+  "random_seed": 42
+}

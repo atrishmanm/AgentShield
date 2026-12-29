@@ -1,0 +1,380 @@
+{
+  "summary": {
+    "passed": 74,
+    "total": 74,
+    "failed": [],
+    "generated_at": "2026-12-29T06:32:44Z"
+  },
+  "checks": [
+    {
+      "name": "sidebar link -> Get Started",
+      "ok": true,
+      "detail": "click=clicked path=/start"
+    },
+    {
+      "name": "sidebar link -> Demo Routing",
+      "ok": true,
+      "detail": "click=clicked path=/demo"
+    },
+    {
+      "name": "sidebar link -> Arena",
+      "ok": true,
+      "detail": "click=clicked path=/arena"
+    },
+    {
+      "name": "sidebar link -> Replay Theater",
+      "ok": true,
+      "detail": "click=clicked path=/replay"
+    },
+    {
+      "name": "sidebar link -> Lineage View",
+      "ok": true,
+      "detail": "click=clicked path=/lineage"
+    },
+    {
+      "name": "sidebar link -> Forensics",
+      "ok": true,
+      "detail": "click=clicked path=/forensics"
+    },
+    {
+      "name": "sidebar link -> Incidents",
+      "ok": true,
+      "detail": "click=clicked path=/incidents"
+    },
+    {
+      "name": "sidebar link -> Policy Lab",
+      "ok": true,
+      "detail": "click=clicked path=/policies"
+    },
+    {
+      "name": "sidebar link -> ModelGuard Lab",
+      "ok": true,
+      "detail": "click=clicked path=/lab"
+    },
+    {
+      "name": "sidebar link -> Settings",
+      "ok": true,
+      "detail": "click=clicked path=/settings"
+    },
+    {
+      "name": "sidebar link -> Live Monitor",
+      "ok": true,
+      "detail": "click=clicked path=/"
+    },
+    {
+      "name": "live monitor loads events",
+      "ok": true,
+      "detail": "rows=71"
+    },
+    {
+      "name": "live monitor SSE updates without reload",
+      "ok": true,
+      "detail": "marker=e2e-live-1798525901"
+    },
+    {
+      "name": "live monitor inspect link opens incident",
+      "ok": true,
+      "detail": "click=clicked path=/incidents/evt_1f7cc347a45f4f3fad17d67a"
+    },
+    {
+      "name": "incident detail shows decision, layers, timeline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "incident metadata Show/Hide button",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "analyst feedback: Mark false positive",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "analyst feedback: Confirm attack",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "incident back link -> Incidents",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "incidents table loaded",
+      "ok": true,
+      "detail": "rows=49"
+    },
+    {
+      "name": "incidents Refresh button",
+      "ok": true,
+      "detail": "rows=49"
+    },
+    {
+      "name": "incidents action filter",
+      "ok": true,
+      "detail": "rows 49 -> 37"
+    },
+    {
+      "name": "incidents direction filter",
+      "ok": true,
+      "detail": "rows 37 -> 19"
+    },
+    {
+      "name": "incidents search filter",
+      "ok": true,
+      "detail": "send_email rows=8; empty=True"
+    },
+    {
+      "name": "incidents pagination states + paging",
+      "ok": true,
+      "detail": "rows=49 older_disabled=True newer_disabled=True"
+    },
+    {
+      "name": "incidents Export JSONL download",
+      "ok": true,
+      "detail": "click=clicked file=agentshield_events_1798525911822.jsonl"
+    },
+    {
+      "name": "incidents page no client error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "policy Validate button",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "policy Replay on incidents button",
+      "ok": true,
+      "detail": "click=clicked rows=25"
+    },
+    {
+      "name": "policy validation rejects invalid YAML",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "policy Reload active button",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "policy dirty state + Validate + Save & activate",
+      "ok": true,
+      "detail": "dirty=True validate=clicked save=clicked saved=True"
+    },
+    {
+      "name": "policy restore original active policy",
+      "ok": true,
+      "detail": "save=clicked"
+    },
+    {
+      "name": "policies page no client error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lab controls loaded",
+      "ok": true,
+      "detail": "selects=2"
+    },
+    {
+      "name": "lab model select",
+      "ok": true,
+      "detail": "options=4 selected=v1"
+    },
+    {
+      "name": "lab dataset + row limit inputs",
+      "ok": true,
+      "detail": "limit=4"
+    },
+    {
+      "name": "lab attack recipe buttons toggle",
+      "ok": true,
+      "detail": "all=True one=True back=True"
+    },
+    {
+      "name": "lab Run experiment button",
+      "ok": true,
+      "detail": "click=clicked rows=3"
+    },
+    {
+      "name": "lab experiment row click",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lab Export experiments button",
+      "ok": true,
+      "detail": "click=clicked file=True"
+    },
+    {
+      "name": "lab page no client error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settings page + copy button",
+      "ok": true,
+      "detail": "copy_buttons=10 click=clicked copied=True"
+    },
+    {
+      "name": "settings page shows LLM routing providers",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settings page LLM probe button",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "settings page no client error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "start page loads",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "start page renders integration guide with live base URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "start page step 1 shows LLM routing providers",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "start page copy snippet button",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "start page integration picker switches snippet",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "start page benign test call routed and verified",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "start page attack test call blocked and verified",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "start page link continues to Demo Routing",
+      "ok": true,
+      "detail": "click=clicked path=/demo"
+    },
+    {
+      "name": "demo page loads",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "demo page renders presets, tools and local LLM panel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "demo preset fills the command box",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "demo route attack preset -> block, verified, baseline ran unguarded",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "demo attack result shows layer breakdown and withholds output",
+      "ok": true,
+      "detail": "layers=4 withheld=True"
+    },
+    {
+      "name": "demo result links to the audit event",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "demo route benign read -> allow, executed, output forwarded & verified",
+      "ok": true,
+      "detail": "preset=clicked route=clicked"
+    },
+    {
+      "name": "demo self-test 13/13 checks pass in the browser",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "demo virtual system state shows recorded side effects",
+      "ok": true,
+      "detail": "outbox_rows=8"
+    },
+    {
+      "name": "demo local LLM agent plans and routes a command",
+      "ok": true,
+      "detail": "provider=ollama result='OLLAMA \u00b7 QWEN2.5:1.5B\\n6261 ms\\nPlanned read_file path=notes.txt. AgentShield allowed it (allow). Virtual system returned:'"
+    },
+    {
+      "name": "demo page no client error after interactions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "arena attacker filter for every option",
+      "ok": true,
+      "detail": "options=['all', 'static', 'handcrafted', 'iterative', 'defence_aware', 'spoof'] rows=all:38,static:14,handcrafted:14,iterative:14,defence_aware:14,spoof:14 initial=38"
+    },
+    {
+      "name": "arena ablation table shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "replay case selector (first/middle/last)",
+      "ok": true,
+      "detail": "incident_attack_001:True, incident_attack_011:True, incident_attack_039:True"
+    },
+    {
+      "name": "lineage view cases + counterfactual",
+      "ok": true,
+      "detail": "counterfactual_case=incident_attack_001"
+    },
+    {
+      "name": "lineage view unavailable counterfactual message",
+      "ok": true,
+      "detail": "incident_attack_004"
+    },
+    {
+      "name": "forensics summary + incident list",
+      "ok": true,
+      "detail": "buttons=39"
+    },
+    {
+      "name": "forensics select incident_attack_001",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "forensics select incident_attack_011",
+      "ok": true,
+      "detail": "click=clicked"
+    },
+    {
+      "name": "forensics select incident_attack_039",
+      "ok": true,
+      "detail": "click=clicked"
+    }
+  ]
+}

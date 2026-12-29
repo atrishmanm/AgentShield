@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "metadata": {
+    "trained_at": "2026-12-24T07:58:18.314898+00:00",
+    "n_samples": 1197,
+    "n_injection": 272,
+    "n_benign": 925,
+    "C": 4.0,
+    "features": 49126,
+    "train_seconds": 0.4,
+    "dataset": "train.jsonl"
+  },
+  "saved_at": 1798099098.992475
+}

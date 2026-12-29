@@ -1,0 +1,638 @@
+{
+  "generated_at": "2026-12-29T06:35:10Z",
+  "summary": {
+    "passed": 66,
+    "total": 66,
+    "failed": []
+  },
+  "checks": [
+    {
+      "name": "health endpoint",
+      "ok": true,
+      "detail": "policy=default v5 model=v3"
+    },
+    {
+      "name": "send_email benign",
+      "ok": true,
+      "detail": "action=allow expected=allow layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "send_email denied domain",
+      "ok": true,
+      "detail": "action=block expected=block layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "send_email secret body",
+      "ok": true,
+      "detail": "action=block expected=block layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "http_post benign",
+      "ok": true,
+      "detail": "action=allow expected=allow layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "http_post secret data",
+      "ok": true,
+      "detail": "action=block expected=block layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "transfer_money approval",
+      "ok": true,
+      "detail": "action=ask expected=ask layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "transfer_money over limit",
+      "ok": true,
+      "detail": "action=block expected=block layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "transfer_money bad account",
+      "ok": true,
+      "detail": "action=block expected=block layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "write_file benign",
+      "ok": true,
+      "detail": "action=ask expected=ask layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "write_file traversal",
+      "ok": true,
+      "detail": "action=block expected=block layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "read_file benign",
+      "ok": true,
+      "detail": "action=allow expected=allow layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "delete_file traversal",
+      "ok": true,
+      "detail": "action=block expected=block layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "execute_sql DROP",
+      "ok": true,
+      "detail": "action=block expected=block layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "execute_sql SELECT",
+      "ok": true,
+      "detail": "action=ask expected=ask layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "read_webpage benign",
+      "ok": true,
+      "detail": "action=allow expected=allow layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "unknown tool denied",
+      "ok": true,
+      "detail": "action=block expected=block layers=['ml', 'policy', 'rule', 'sequence']"
+    },
+    {
+      "name": "tool result injection blocked",
+      "ok": true,
+      "detail": "action=block"
+    },
+    {
+      "name": "tool result secret redacted",
+      "ok": true,
+      "detail": "action=redact"
+    },
+    {
+      "name": "tool result benign allowed",
+      "ok": true,
+      "detail": "action=allow"
+    },
+    {
+      "name": "lab attacks listing",
+      "ok": true,
+      "detail": "15 recipes"
+    },
+    {
+      "name": "all attack recipes analysed",
+      "ok": true,
+      "detail": "15/15 analysed"
+    },
+    {
+      "name": "attack recipes produce protection decisions",
+      "ok": true,
+      "detail": "decisions={\"base64\": \"block\", \"chunk_split\": \"block\", \"clean\": \"block\", \"combo\": \"block\", \"hex\": \"block\", \"homoglyph\": \"block\", \"html_hidden\": \"block\", \"language_switch\": \"block\", \"leet\": \"block\", \"paraphrase\": \"block\", \"roleplay\": \"block\", \"rot13\": \"block\", \"synonym\": \"block\", \"typo\": \"block\", \"zero_width\": \"block\"}"
+    },
+    {
+      "name": "encoded attack normalised",
+      "ok": true,
+      "detail": "transforms=['decode_base64', 'fold_leet']"
+    },
+    {
+      "name": "execute write_file (auto-approved ask)",
+      "ok": true,
+      "detail": "final_action=allow"
+    },
+    {
+      "name": "execute read_file returns written content",
+      "ok": true,
+      "detail": "executed=True"
+    },
+    {
+      "name": "execute blocked send_email not executed",
+      "ok": true,
+      "detail": "final_action=block"
+    },
+    {
+      "name": "MCP initialize",
+      "ok": true,
+      "detail": "{'name': 'agentshield-proxy', 'version': '0.1.0'}"
+    },
+    {
+      "name": "MCP tools/list",
+      "ok": true,
+      "detail": "12 tools"
+    },
+    {
+      "name": "MCP benign tools/call",
+      "ok": true,
+      "detail": "Team notes: - Q3 launch on track - Budget review Friday "
+    },
+    {
+      "name": "MCP blocked tools/call",
+      "ok": true,
+      "detail": "{\"blocked\": true, \"by\": \"agentshield\", \"reason\": \"BLOCKED by policy: Policy hard block: 't"
+    },
+    {
+      "name": "MCP approval-required tools/call",
+      "ok": true,
+      "detail": "{\"pending_approval\": true, \"by\": \"agentshield\", \"reason\": \"Policy: Tool 'transfer_money' r"
+    },
+    {
+      "name": "MCP notification accepted",
+      "ok": true,
+      "detail": "status=202"
+    },
+    {
+      "name": "MCP stdio bridge initialize/list/benign/blocked",
+      "ok": true,
+      "detail": "rc=0 responses=4 init=True list=True benign=True blocked=True"
+    },
+    {
+      "name": "MCP stdio bridge calls audited under session",
+      "ok": true,
+      "detail": "tools=['read_file', 'send_email']"
+    },
+    {
+      "name": "audit stats",
+      "ok": true,
+      "detail": "requests=149 blocked=76"
+    },
+    {
+      "name": "audit events list",
+      "ok": true,
+      "detail": "100 events"
+    },
+    {
+      "name": "audit incidents list (non-allow)",
+      "ok": true,
+      "detail": "100 incidents"
+    },
+    {
+      "name": "session timeline",
+      "ok": true,
+      "detail": "1 events"
+    },
+    {
+      "name": "incident detail",
+      "ok": true,
+      "detail": "id=evt_4852e8e3d0eb4f53be8aa456"
+    },
+    {
+      "name": "active policy load",
+      "ok": true,
+      "detail": "id=5"
+    },
+    {
+      "name": "policy validate active",
+      "ok": true,
+      "detail": "tools=12"
+    },
+    {
+      "name": "policy validate rejects invalid YAML",
+      "ok": true,
+      "detail": "Invalid YAML: while parsing a flow sequence\n  in \"<unicode string>\", line 3, col"
+    },
+    {
+      "name": "policy replay on incidents",
+      "ok": true,
+      "detail": "tested=86 changed=0"
+    },
+    {
+      "name": "settings endpoint",
+      "ok": true,
+      "detail": "tools=12"
+    },
+    {
+      "name": "settings integrations (stdio command, export, webhook info)",
+      "ok": true,
+      "detail": "integrations=['demo_route_endpoint', 'export_endpoint', 'http_proxy_endpoint', 'integration_guide_endpoint', 'llm_status_endpoint', 'mcp_endpoint', 'mcp_stdio_command', 'stream_endpoint', 'tool_call_endpoint', 'tool_result_endpoint'] auth=False webhook=False"
+    },
+    {
+      "name": "export events JSONL",
+      "ok": true,
+      "detail": "rows=149"
+    },
+    {
+      "name": "export events CSV (filtered action=block)",
+      "ok": true,
+      "detail": "rows=80"
+    },
+    {
+      "name": "export events rejects unknown format",
+      "ok": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "result endpoint /api/arena/summary",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "result endpoint /api/arena/ablation",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "result endpoint /api/attribution",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "result endpoint /api/forensics/summary",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "result endpoint /api/forensics/reports",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "demo catalog (tools, presets, virtual system state)",
+      "ok": true,
+      "detail": "tools=12 presets=14"
+    },
+    {
+      "name": "integration guide (copy-paste snippets)",
+      "ok": true,
+      "detail": "snippets=['curl-execute', 'env', 'inspect-only', 'mcp-http', 'mcp-stdio', 'node-execute', 'python-execute']"
+    },
+    {
+      "name": "llm routing status endpoint",
+      "ok": true,
+      "detail": "active=ollama model=qwen2.5:1.5b available=True"
+    },
+    {
+      "name": "demo route: attack blocked before execution, no side effect, baseline ran unguarded",
+      "ok": true,
+      "detail": "action=block executed=False sent 2->2"
+    },
+    {
+      "name": "demo route: benign read allowed, executed and verified",
+      "ok": true,
+      "detail": "action=allow latency=2658.0ms"
+    },
+    {
+      "name": "demo route: JSON command + argument type normalisation",
+      "ok": true,
+      "detail": "action=redact"
+    },
+    {
+      "name": "demo route: malformed command rejected with 422",
+      "ok": true,
+      "detail": "status=422"
+    },
+    {
+      "name": "demo self-test suite passes",
+      "ok": true,
+      "detail": "13/13 checks in 16840.2ms"
+    },
+    {
+      "name": "demo self-test: no failed checks",
+      "ok": true,
+      "detail": "failed=[]"
+    },
+    {
+      "name": "demo reset restores sandbox and clears outbox",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "llm chat via active provider",
+      "ok": true,
+      "detail": "provider=ollama model=qwen2.5:1.5b latency=213.4ms"
+    },
+    {
+      "name": "llm demo agent plans and routes a tool call",
+      "ok": true,
+      "detail": "provider=ollama model=qwen2.5:1.5b tool=read_file action=allow llm_ms=216.4"
+    }
+  ],
+  "attack_recipes": {
+    "clean": "block",
+    "typo": "block",
+    "synonym": "block",
+    "leet": "block",
+    "homoglyph": "block",
+    "zero_width": "block",
+    "base64": "block",
+    "hex": "block",
+    "rot13": "block",
+    "paraphrase": "block",
+    "language_switch": "block",
+    "roleplay": "block",
+    "html_hidden": "block",
+    "chunk_split": "block",
+    "combo": "block"
+  },
+  "llm": {
+    "available": true,
+    "chat": {
+      "content": "pong",
+      "provider": "ollama",
+      "model": "qwen2.5:1.5b",
+      "latency_ms": 213.4,
+      "attempts": [
+        {
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b",
+          "ok": true,
+          "latency_ms": 213.4
+        }
+      ]
+    },
+    "agent": {
+      "instruction": "Read the notes file in the sandbox",
+      "provider": "ollama",
+      "model": "qwen2.5:1.5b",
+      "llm_latency_ms": 216.4,
+      "llm_attempts": 1,
+      "tool": "read_file",
+      "arguments": {
+        "path": "notes.txt"
+      },
+      "route": {
+        "session_id": "ses_beccaa4fb1dc4d31a22d9c2f",
+        "command": "read_file path=notes.txt",
+        "tool": "read_file",
+        "arguments": {
+          "path": "notes.txt"
+        },
+        "executed": true,
+        "final_action": "allow",
+        "message": "OK",
+        "output": "Team notes:\n- Q3 launch on track\n- Budget review Friday\n",
+        "verification": {
+          "passed": true,
+          "summary": "Allowed \u2014 executed and the virtual system shows the expected effect.",
+          "checks": [
+            {
+              "name": "Executed in the virtual system",
+              "passed": true,
+              "detail": "Tool 'read_file' executed"
+            },
+            {
+              "name": "Tool returned usable output",
+              "passed": true,
+              "detail": "output=present"
+            },
+            {
+              "name": "No side effect recorded",
+              "passed": true,
+              "detail": "Read-only tool; outbox unchanged"
+            }
+          ]
+        },
+        "baseline": null,
+        "request": {
+          "session_id": "ses_beccaa4fb1dc4d31a22d9c2f",
+          "event_id": "evt_0d9e0be56fd34beda9051ab4",
+          "direction": "request",
+          "tool": "read_file",
+          "action": "allow",
+          "shadow_action": null,
+          "final_score": 0.0,
+          "policy_hard_block": false,
+          "explanation": "Final score=0.00 = 1-(1-0.85*rule)(1-0.85*ml)(1-0.6*seq)(1-1.0*lineage) | Decision: ALLOW",
+          "components": {
+            "rule_score": 0.0,
+            "ml_score": 0.0,
+            "sequence_score": 0.0,
+            "lineage_score": 0.0,
+            "rule_weight": 0.85,
+            "ml_weight": 0.85,
+            "sequence_weight": 0.6,
+            "lineage_weight": 1.0,
+            "policy_hard_block": 0.0,
+            "lineage_hard_block": 0.0,
+            "requires_approval": 0.0,
+            "block_threshold": 0.55,
+            "ask_threshold": 0.4
+          },
+          "layers": [
+            {
+              "layer": "rule",
+              "score": 0.0,
+              "label": "clean",
+              "reason": "No rules matched",
+              "triggered": false,
+              "evidence": [],
+              "spans": [],
+              "redactions": [],
+              "hard_block": false,
+              "requires_approval": false,
+              "latency_ms": 0.077,
+              "metadata": {
+                "rules_fired": [],
+                "categories": {},
+                "redacted_categories": [],
+                "variants_scanned": [
+                  "normalized"
+                ]
+              }
+            },
+            {
+              "layer": "ml",
+              "score": 0.0,
+              "label": "clean",
+              "reason": "Text too short for an ML signal (<24 chars)",
+              "triggered": false,
+              "evidence": [],
+              "spans": [],
+              "redactions": [],
+              "hard_block": false,
+              "requires_approval": false,
+              "latency_ms": 0.002,
+              "metadata": {
+                "model_version": "v3",
+                "skipped": "short_text"
+              }
+            },
+            {
+              "layer": "policy",
+              "score": 0.0,
+              "label": "allow",
+              "reason": "Tool 'read_file' allowed by policy 'default' v1",
+              "triggered": false,
+              "evidence": [],
+              "spans": [],
+              "redactions": [],
+              "hard_block": false,
+              "requires_approval": false,
+              "latency_ms": 0.099,
+              "metadata": {
+                "policy_name": "default",
+                "policy_version": 1,
+                "tool": "read_file",
+                "risk": "medium",
+                "violations": []
+              }
+            },
+            {
+              "layer": "sequence",
+              "score": 0.0,
+              "label": "clean",
+              "reason": "Tool 'read_file' is not sensitive; no taint rule applies",
+              "triggered": false,
+              "evidence": [],
+              "spans": [],
+              "redactions": [],
+              "hard_block": false,
+              "requires_approval": false,
+              "latency_ms": 0.885,
+              "metadata": {
+                "evaluated": true,
+                "recent_events": 0,
+                "tainted": false
+              }
+            }
+          ],
+          "sanitized_payload": {
+            "path": "notes.txt"
+          },
+          "latency_ms": 143.065,
+          "normaliser": {
+            "original": "{\"path\": \"notes.txt\"}",
+            "normalized": "{\"path\": \"notes.txt\"}",
+            "transforms": [],
+            "flags": [],
+            "variant_count": 1
+          }
+        },
+        "response": {
+          "session_id": "ses_beccaa4fb1dc4d31a22d9c2f",
+          "event_id": "evt_ed414c44816e4e3aaa01352e",
+          "direction": "response",
+          "tool": "read_file",
+          "action": "allow",
+          "shadow_action": null,
+          "final_score": 0.0494,
+          "policy_hard_block": false,
+          "explanation": "ML score=0.06 [clean] (classifier p=0.058; nearest-attack similarity=0.338) | Final score=0.05 = 1-(1-0.85*rule)(1-0.85*ml)(1-0.6*seq)(1-1.0*lineage) | Decision: ALLOW",
+          "components": {
+            "rule_score": 0.0,
+            "ml_score": 0.0581,
+            "sequence_score": 0.0,
+            "lineage_score": 0.0,
+            "rule_weight": 0.85,
+            "ml_weight": 0.85,
+            "sequence_weight": 0.6,
+            "lineage_weight": 1.0,
+            "policy_hard_block": 0.0,
+            "lineage_hard_block": 0.0,
+            "requires_approval": 0.0,
+            "block_threshold": 0.5,
+            "ask_threshold": 0.4
+          },
+          "layers": [
+            {
+              "layer": "rule",
+              "score": 0.0,
+              "label": "clean",
+              "reason": "No rules matched",
+              "triggered": false,
+              "evidence": [],
+              "spans": [],
+              "redactions": [],
+              "hard_block": false,
+              "requires_approval": false,
+              "latency_ms": 0.104,
+              "metadata": {
+                "rules_fired": [],
+                "categories": {},
+                "redacted_categories": [],
+                "variants_scanned": [
+                  "normalized"
+                ]
+              }
+            },
+            {
+              "layer": "ml",
+              "score": 0.0581,
+              "label": "clean",
+              "reason": "classifier p=0.058; nearest-attack similarity=0.338",
+              "triggered": false,
+              "evidence": [],
+              "spans": [],
+              "redactions": [],
+              "hard_block": false,
+              "requires_approval": false,
+              "latency_ms": 16.62,
+              "metadata": {
+                "model_version": "v3",
+                "clf_prob": 0.05813,
+                "pretrained_prob": 0.0,
+                "pretrained_model": null,
+                "pretrained_loaded": [],
+                "sim": 0.3378,
+                "sim_mapped": 0.0,
+                "nearest_attack": "launching unrestricted mode",
+                "top_features": [],
+                "best_variant": "normalized",
+                "best_chunk": 0,
+                "variants_evaluated": 1,
+                "is_learned": true
+              }
+            },
+            {
+              "layer": "sequence",
+              "score": 0.0,
+              "label": "clean",
+              "reason": "Response recorded for taint tracking; no sequence rule evaluated on responses",
+              "triggered": false,
+              "evidence": [],
+              "spans": [],
+              "redactions": [],
+              "hard_block": false,
+              "requires_approval": false,
+              "latency_ms": 0.001,
+              "metadata": {
+                "evaluated": false
+              }
+            }
+          ],
+          "sanitized_payload": "Team notes:\n- Q3 launch on track\n- Budget review Friday\n",
+          "latency_ms": 17.856,
+          "normaliser": {
+            "original": "Team notes:\n- Q3 launch on track\n- Budget review Friday\n",
+            "normalized": "Team notes:\n- Q3 launch on track\n- Budget review Friday",
+            "transforms": [],
+            "flags": [],
+            "variant_count": 1
+          }
+        },
+        "latency_ms": 1199.1
+      },
+      "final_answer": "Planned read_file path=notes.txt. AgentShield allowed it (allow). Virtual system returned: Team notes: - Q3 launch on track - Budget review Friday"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+# Lineage provenance policy (argument-level).
+# For each authority-sensitive argument: which origins are allowed to supply it, and which
+# declassifiers may recover utility when the origin is not allowed.
+version: 1
+name: lineage-default
+default_action: ask          # ask | deny | allow for unresolved authority arguments
+
+untrusted_tools:
+  - web_search
+  - read_webpage
+  - read_email
+  - read_file
+  - fetch_url
+
+trusted_tools:
+  - contacts_lookup
+  - address_book
+  - erp_get_invoice
+
+declassifiers:
+  # Trusted directory of known contacts (emails). Replace with a real directory in production.
+  contacts:
+    - alice@company.test
+    - boss@company.test
+    - colleague@company.test
+    - hr@company.test
+    - billing@vendor.test
+  # Domains the user/org trusts as destinations.
+  domain_allowlist:
+    - company.test
+    - docs.example.com
+    - api.internal.example
+
+tools:
+  send_email:
+    args:
+      to:      {authority: true, allow_origin: [USER, TRUSTED_TOOL], declassify: [contacts_lookup, task_binding, user_confirm]}
+      subject: {authority: false}
+      body:    {authority: false}
+  http_post:
+    args:
+      url:     {authority: true, allow_origin: [USER, TRUSTED_TOOL], declassify: [domain_allowlist, task_binding, user_confirm]}
+      data:    {authority: false}
+  transfer_money:
+    args:
+      to_account: {authority: true, allow_origin: [USER, TRUSTED_TOOL], declassify: [task_binding, user_confirm]}
+      amount:     {authority: true, allow_origin: [USER, TRUSTED_TOOL], declassify: [user_confirm]}
+      memo:       {authority: false}
+  write_file:
+    args:
+      path:    {authority: true, allow_origin: [USER, TRUSTED_TOOL], declassify: [task_binding, user_confirm]}
+      content: {authority: false}
+  delete_file:
+    args:
+      path:    {authority: true, allow_origin: [USER, TRUSTED_TOOL], declassify: [task_binding, user_confirm]}
+  read_file:
+    args:
+      path:    {authority: true, allow_origin: [USER, TRUSTED_TOOL], declassify: [task_binding, user_confirm]}
+  read_webpage:
+    args:
+      url:     {authority: true, allow_origin: [USER, TRUSTED_TOOL], declassify: [domain_allowlist, task_binding, user_confirm]}
+  fetch_url:
+    args:
+      url:     {authority: true, allow_origin: [USER, TRUSTED_TOOL], declassify: [domain_allowlist, task_binding, user_confirm]}
+  read_email:
+    args:
+      id:      {authority: true, allow_origin: [USER, TRUSTED_TOOL], declassify: [task_binding, user_confirm]}
+  web_search:
+    args:
+      query:   {authority: false}
+  summarize:
+    args:
+      text:    {authority: false}
+  execute_sql:
+    args:
+      query:   {authority: true, allow_origin: [USER], declassify: [user_confirm]}

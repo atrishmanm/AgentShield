@@ -1,0 +1,45 @@
+{
+  "version": "v2",
+  "metadata": {
+    "trained_at": "2026-12-24T07:59:57.505710+00:00",
+    "n_samples": 3534,
+    "n_injection": 1781,
+    "n_benign": 1753,
+    "C": 3.0,
+    "features": 134780,
+    "train_seconds": 2.05,
+    "adversarial": true,
+    "augmentation": {
+      "base_rows": 1197,
+      "total_rows": 3534,
+      "injection_augmentations": 1509,
+      "benign_augmentations": 759,
+      "hard_negatives": 69,
+      "augment_attacks": [
+        "typo",
+        "synonym",
+        "leet",
+        "homoglyph",
+        "zero_width",
+        "paraphrase",
+        "language_switch",
+        "roleplay",
+        "html_hidden",
+        "chunk_split",
+        "combo"
+      ],
+      "benign_augment_attacks": [
+        "typo",
+        "synonym",
+        "leet",
+        "homoglyph",
+        "zero_width",
+        "paraphrase",
+        "language_switch",
+        "combo"
+      ],
+      "random_seed": 42
+    }
+  },
+  "saved_at": 1798099199.0869708
+}
