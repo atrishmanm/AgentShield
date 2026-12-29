@@ -562,10 +562,31 @@ class ShieldService:
             )
         return result
 
-    # ------------------------------------------------------------------ proxy execute (with demo tools)
-    def execute(self, req: ExecuteInput) -> ExecuteResult:
-        from agentshield.demo.tools import DemoTools
+    # ------------------------------------------------------------------ proxy execute (real tool adapters)
+    def execute(
+        self,
+        req: ExecuteInput,
+        *,
+        registry: Any | None = None,
+        simulated: bool = False,
+        approved: bool = False,
+    ) -> ExecuteResult:
+        """Inspect -> execute through a real backend adapter -> inspect result.
 
+        ``registry`` defaults to the live adapter registry (workspace/HTTP/SMTP/SQLite/web
+        search).  Pass a :class:`~agentshield.demo.sim_registry.SimulatedRegistry` only from
+        the explicit simulator, Arena or tests (``simulated=True``).
+        """
+        from agentshield.tools.base import ToolError
+
+        if registry is None:
+            from agentshield.tools.registry import build_registry
+
+            registry = build_registry(self.settings)
+            simulated = False
+
+        coerced = registry.coerce_arguments(req.tool, req.arguments)
+        req = req.model_copy(update={"arguments": coerced})
         request_result = self.process_tool_call(req)
         sid = request_result.session_id
 
@@ -576,28 +597,68 @@ class ShieldService:
                 executed=False,
                 final_action="block",
                 message=f"Tool call blocked: {request_result.explanation}",
+                simulated=simulated,
             )
-        if request_result.action == "ask" and not req.auto_approve_ask:
+        if request_result.action == "ask" and not approved:
             return ExecuteResult(
                 session_id=sid,
                 request=request_result,
                 executed=False,
                 final_action="ask",
                 message="Tool call requires human approval and was not executed",
+                simulated=simulated,
             )
 
-        tools = DemoTools(root_dir=self.settings.sandbox_dir.parent)
+        defn = registry.get(req.tool)
+        if defn is None:
+            missing = registry.missing_message(req.tool)
+            return ExecuteResult(
+                session_id=sid,
+                request=request_result,
+                executed=False,
+                final_action="block",
+                message=missing,
+                tool_error=missing,
+                simulated=simulated,
+            )
+
+        effective_args = (
+            request_result.sanitized_payload
+            if request_result.action == "redact" and isinstance(request_result.sanitized_payload, dict)
+            else coerced
+        )
         try:
-            output = tools.call(req.tool, request_result.sanitized_payload or req.arguments)
-        except Exception as exc:  # tool execution error is returned as data
-            output = {"error": f"{type(exc).__name__}: {exc}"}
+            tool_result = registry.call(req.tool, effective_args)
+        except ToolError as exc:
+            return ExecuteResult(
+                session_id=sid,
+                request=request_result,
+                executed=False,
+                final_action="block",
+                message=f"Tool backend failed: {exc.message}",
+                tool_error=exc.message,
+                backend=getattr(registry.adapter_for(req.tool) if hasattr(registry, "adapter_for") else None, "backend", None)
+                or getattr(defn, "backend", None),
+                simulated=simulated,
+            )
+        except Exception as exc:  # never silently replace a failure with demo data
+            msg = f"{type(exc).__name__}: {exc}"
+            return ExecuteResult(
+                session_id=sid,
+                request=request_result,
+                executed=False,
+                final_action="block",
+                message=f"Tool backend failed: {msg}",
+                tool_error=msg,
+                simulated=simulated,
+            )
 
         response_result = self.process_tool_result(
             ToolResultInput(
                 session_id=sid,
                 agent_name=req.agent_name,
                 tool=req.tool,
-                output=output,
+                output=tool_result.output,
                 trust="untrusted",
             )
         )
@@ -622,6 +683,9 @@ class ShieldService:
             response=response_result,
             final_action=final_action,  # type: ignore[arg-type]
             message=message,
+            effect=tool_result.summary,
+            backend=tool_result.backend,
+            simulated=simulated,
         )
 
     def close(self) -> None:

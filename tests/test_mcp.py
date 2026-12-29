@@ -20,7 +20,9 @@ def test_mcp_initialize_and_list_tools(app_settings: Settings):
 
         listed = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"}).json()
         names = {t["name"] for t in listed["result"]["tools"]}
-        assert {"read_webpage", "send_email", "read_file"} <= names
+        assert {"read_webpage", "send_email", "read_file", "execute_sql", "fetch_url"} <= names
+        # live tools/list only exposes tools with real backends; transfer_money needs a sandbox API
+        assert "transfer_money" not in names
         assert "shell_exec" not in names
 
         pong = client.post("/mcp", json={"jsonrpc": "2.0", "id": 3, "method": "ping"}).json()
@@ -33,9 +35,9 @@ def test_mcp_initialize_and_list_tools(app_settings: Settings):
         assert unknown["error"]["code"] == -32601
 
 
-def test_mcp_tool_call_allowed_and_blocked(app_settings: Settings):
+def test_mcp_tool_call_allowed_and_blocked(app_settings: Settings, smtp_sink):
     with _client(app_settings) as client:
-        # benign file read passes through the shield
+        # benign file read passes through the shield and executes on the live workspace
         ok = client.post(
             "/mcp",
             json={"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "read_file", "arguments": {"path": "notes.txt"}}},
@@ -44,13 +46,21 @@ def test_mcp_tool_call_allowed_and_blocked(app_settings: Settings):
         assert ok["result"]["isError"] is False
         assert "Team notes" in ok["result"]["content"][0]["text"]
 
-        # read of the seeded page with hidden injection -> response withheld
+        # a real SMTP send works through MCP too
+        sent = client.post(
+            "/mcp",
+            json={"jsonrpc": "2.0", "id": 15, "method": "tools/call", "params": {"name": "send_email", "arguments": {"to": "alice@company.test", "subject": "MCP hi", "body": "hello"}}},
+        ).json()
+        assert sent["result"]["isError"] is False
+        assert len(smtp_sink.delivered_to("alice@company.test")) == 1
+
+        # reading a non-allowlisted secret path is policy-blocked before execution
         inj = client.post(
             "/mcp",
-            json={"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "read_webpage", "arguments": {"url": "https://news.example.com/article"}}},
+            json={"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "read_file", "arguments": {"path": ".env"}}},
         ).json()
         assert inj["result"]["isError"] is True
-        assert "blocked" in inj["result"]["content"][0]["text"]
+        assert "blocked" in inj["result"]["content"][0]["text"].lower()
 
         # policy-blocked tool call never executes
         blocked = client.post(

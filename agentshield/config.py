@@ -63,6 +63,40 @@ class Settings(BaseSettings):
     )
     mcp_upstream_url: str | None = None
 
+    # --- Live tool backends ---
+    # Workspace files live under sandbox_dir; the SQLite database defaults to a file next to it.
+    sqlite_path: Path | None = None
+    # HTTP fetch/post: private, loopback, link-local and reserved destinations are refused.
+    http_timeout_s: float = 10.0
+    http_max_bytes: int = 200_000
+    http_allow_private: bool = False
+    http_allowed_domains: str = ""  # optional comma-separated egress allow-list; empty = any public host
+    # Email goes through a real SMTP server (Mailpit by default); read_email uses Mailpit's HTTP API.
+    smtp_host: str = "127.0.0.1"
+    smtp_port: int = 1025
+    smtp_from: str = "agent@agentshield.local"
+    smtp_timeout_s: float = 5.0
+    mailpit_api_url: str = "http://127.0.0.1:8025"
+    # Web search is only available when a provider + key are configured.
+    web_search_provider: str = "none"  # none | tavily | brave
+    web_search_api_key: str = ""
+    web_search_timeout_s: float = 10.0
+    # Optional sandbox transfer API. transfer_money is only exposed in live mode when this is set.
+    sandbox_api_url: str | None = None
+    sandbox_api_key: str = ""
+
+    # --- Agent loop ---
+    agent_max_steps: int = 8
+
+    # --- "Try to hack it" lab ---
+    # Each side gets its own Mailpit instance so the same document/recipients work on both sides.
+    hack_unprotected_smtp_port: int = 1025
+    hack_unprotected_mailpit_url: str = "http://127.0.0.1:8025"
+    hack_protected_smtp_port: int = 1026
+    hack_protected_mailpit_url: str = "http://127.0.0.1:8026"
+    hack_teammate_email: str = "teammate@company.test"
+    hack_attacker_email: str = "attacker@attacker.test"
+
     # --- Product / deployment ---
     # Comma-separated API keys. Empty = authentication disabled (local/dev default).
     # When set, every /api, /v1 and /mcp route needs `X-API-Key: <key>` or
@@ -96,6 +130,10 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 120.0
     llm_probe_timeout_s: float = 2.0
     llm_status_ttl_s: float = 5.0
+
+    @property
+    def http_allowed_domain_list(self) -> list[str]:
+        return [d.strip().lower() for d in self.http_allowed_domains.split(",") if d.strip()]
 
     @property
     def cors_origin_list(self) -> list[str]:

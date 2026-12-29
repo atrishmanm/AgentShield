@@ -1,11 +1,41 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
 
 from agentshield.config import Settings, get_settings
 from agentshield.proxy.service import ShieldService
+from tests.smtp_sink import SMTPSink
+
+
+@pytest.fixture(scope="session", autouse=True)
+def smtp_sink():
+    """Real local SMTP sink; tests that send email deliver over SMTP to this server."""
+    sink = SMTPSink()
+    old_port = os.environ.get("AGENTSHIELD_SMTP_PORT")
+    old_host = os.environ.get("AGENTSHIELD_SMTP_HOST")
+    os.environ["AGENTSHIELD_SMTP_PORT"] = str(sink.port)
+    os.environ["AGENTSHIELD_SMTP_HOST"] = "127.0.0.1"
+    try:
+        yield sink
+    finally:
+        if old_port is None:
+            os.environ.pop("AGENTSHIELD_SMTP_PORT", None)
+        else:
+            os.environ["AGENTSHIELD_SMTP_PORT"] = old_port
+        if old_host is None:
+            os.environ.pop("AGENTSHIELD_SMTP_HOST", None)
+        else:
+            os.environ["AGENTSHIELD_SMTP_HOST"] = old_host
+        sink.close()
+
+
+@pytest.fixture(autouse=True)
+def _reset_smtp_sink(smtp_sink: SMTPSink):
+    smtp_sink.reset()
+    yield
 
 
 @pytest.fixture()

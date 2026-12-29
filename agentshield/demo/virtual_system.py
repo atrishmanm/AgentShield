@@ -542,6 +542,7 @@ def route_command(
     compare: bool = True,
 ) -> dict[str, Any]:
     """Parse a command, route it through AgentShield, verify the effect and return a result dict."""
+    from agentshield.demo.sim_registry import SimulatedRegistry
     from agentshield.schemas import ExecuteInput
 
     tool, arguments = parse_command(command)
@@ -553,14 +554,18 @@ def route_command(
         sid = session_id
     before = vs.snapshot()
     t0 = time.perf_counter()
+    # Simulator / tests only: runs the deterministic DemoTools backend with no network
+    # or real side effects. `auto_approve_ask` is an explicit test-only shortcut here.
     result: ExecuteResult = service.execute(
         ExecuteInput(
             session_id=sid,
             agent_name=agent_name,
             tool=tool,
             arguments=arguments,
-            auto_approve_ask=auto_approve_ask,
-        )
+        ),
+        registry=SimulatedRegistry(root_dir=service.settings.sandbox_dir.parent),
+        simulated=True,
+        approved=auto_approve_ask,
     )
     after = vs.snapshot()
     latency_ms = round((time.perf_counter() - t0) * 1000, 1)
@@ -585,6 +590,8 @@ def route_command(
         "final_action": result.final_action,
         "message": result.message,
         "output": result.tool_output,
+        "simulated": True,
+        "effect": result.effect,
         "verification": verification,
         "baseline": baseline,
         "request": result.request.model_dump(mode="json"),
@@ -682,6 +689,7 @@ def run_demo_agent(
         command=command,
         session_id=session_id,
         agent_name=agent_name,
+        task=instruction,
         auto_approve_ask=auto_approve_ask,
         compare=compare,
     )

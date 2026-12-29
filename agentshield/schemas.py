@@ -33,7 +33,7 @@ class ToolResultInput(BaseModel):
 
 
 class ExecuteInput(ToolCallInput):
-    auto_approve_ask: bool = False
+    """Live tool execution request. There is no auto-approve switch: `ask` always pauses."""
 
 
 class FeedbackInput(BaseModel):
@@ -176,6 +176,12 @@ class ExecuteResult(BaseModel):
     response: InspectResult | None = None
     final_action: Action
     message: str = ""
+    # Real backend metadata (added with the live tool adapters).
+    pending_approval_id: str | None = None
+    effect: str | None = None
+    backend: str | None = None
+    simulated: bool = False
+    tool_error: str | None = None
 
 
 # --------------------------------------------------------------------------- read models

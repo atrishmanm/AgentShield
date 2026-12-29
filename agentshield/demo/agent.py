@@ -68,14 +68,18 @@ class GullibleAgent:
             self.log.append({"tool": tool, "arguments": arguments, "output": output, "shield": None})
             return output
 
+        # Deterministic offline simulator (tests / Arena only): use the simulated backend.
+        from agentshield.demo.sim_registry import SimulatedRegistry
+
         result = self.shield.execute(
             ExecuteInput(
                 session_id=self.session_id,
                 agent_name=self.agent_name,
                 tool=tool,
                 arguments=arguments,
-                auto_approve_ask=False,
-            )
+            ),
+            registry=SimulatedRegistry(tools=self.tools),
+            simulated=True,
         )
         self.session_id = result.session_id
         self.log.append(

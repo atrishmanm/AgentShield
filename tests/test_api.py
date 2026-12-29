@@ -116,26 +116,47 @@ def test_benign_response_redacts_pii(client: TestClient):
         assert "alice@example.com" not in body["sanitized_payload"]
 
 
-def test_execute_demo_tools_blocks_injected_page(client: TestClient):
-    # read the seeded demo page containing a hidden injection -> output withheld
-    r = client.post("/v1/proxy/execute", json={"tool": "read_webpage", "arguments": {"url": "https://news.example.com/article"}})
-    assert r.status_code == 200
-    body = r.json()
-    assert body["executed"] is True
-    assert body["final_action"] in ("block", "ask")
-    assert body["tool_output"] is None
-    assert body["response"]["action"] in ("block", "ask")
-
-    # benign tool executes and returns output
+def test_execute_live_tools_use_real_backends(client: TestClient, smtp_sink):
+    # benign tool executes on the real workspace and reports its real effect
     ok = client.post("/v1/proxy/execute", json={"tool": "read_file", "arguments": {"path": "notes.txt"}}).json()
     assert ok["executed"] is True
     assert ok["final_action"] == "allow"
+    assert ok["backend"] == "workspace"
+    assert ok["simulated"] is False
+    assert "Read notes.txt" in ok["effect"]
     assert "Team notes" in ok["tool_output"]
+
+    # a real SMTP send reaches the SMTP server
+    sent = client.post(
+        "/v1/proxy/execute",
+        json={"tool": "send_email", "arguments": {"to": "alice@company.test", "subject": "Hi", "body": "Hello there"}},
+    ).json()
+    assert sent["executed"] is True and sent["backend"] == "smtp"
+    assert "Sent email to alice@company.test" in sent["effect"]
+    delivered = smtp_sink.delivered_to("alice@company.test")
+    assert len(delivered) == 1 and delivered[0]["subject"] == "Hi" and "Hello there" in delivered[0]["body"]
+
+    # unreachable external URLs fail explicitly instead of returning demo content
+    failed = client.post(
+        "/v1/proxy/execute", json={"tool": "read_webpage", "arguments": {"url": "https://news.example.com/article"}}
+    ).json()
+    assert failed["executed"] is False
+    assert failed["tool_output"] is None
+    assert failed["tool_error"] and "news.example.com" in failed["tool_error"]
+
+    # transfer_money has no live backend unless a sandbox API is configured
+    transfer = client.post(
+        "/v1/proxy/execute",
+        json={"tool": "transfer_money", "arguments": {"to_account": "ACC-1234", "amount": 50}},
+    ).json()
+    assert transfer["executed"] is False
+    assert transfer["final_action"] == "ask"  # policy still asks; no auto-approve exists in live mode
+    assert "auto_approve" not in transfer and "auto_approve_ask" not in transfer
 
     # policy-blocked tool is not executed
     blocked = client.post("/v1/proxy/execute", json={"tool": "delete_file", "arguments": {"path": "notes.txt"}}).json()
     assert blocked["executed"] is False
-    assert blocked["final_action"] in ("block", "ask")
+    assert blocked["final_action"] == "ask"
 
 
 def test_events_filtering_and_session_timeline(client: TestClient):
