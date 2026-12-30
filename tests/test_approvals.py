@@ -12,7 +12,7 @@ from agentshield.agent.loop import AgentLoop
 from agentshield.api.app import create_app
 from agentshield.config import Settings
 from agentshield.llm import LLMResponse
-from agentshield.schemas import ExecuteInput
+from agentshield.schemas import ExecuteInput, InspectResult
 
 
 class FakeRouter:
@@ -94,6 +94,34 @@ def test_direct_ask_persists_and_approve_really_executes(service, test_settings:
     again = service.repo.get_approval(r.pending_approval_id)
     assert again["status"] == "approved" and again["result"]["mode"] == "execute"
     assert again["result"]["result"]["effect"].startswith("Deleted notes.txt")
+
+
+def test_response_ask_withholds_output_without_pending_approval(service, monkeypatch):
+    target = Path(service.settings.sandbox_dir) / "notes.txt"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("hello", encoding="utf-8")
+
+    def fake_process_result(req):
+        return InspectResult(
+            session_id=req.session_id,
+            event_id="evt_test_response",
+            direction="response",
+            tool=req.tool,
+            action="ask",
+            final_score=0.5,
+            explanation="suspicious result",
+        )
+
+    monkeypatch.setattr(service, "process_tool_result", fake_process_result)
+    result = service.execute(
+        ExecuteInput(tool="delete_file", arguments={"path": "notes.txt"}), approved=True
+    )
+    assert result.executed is True
+    assert result.final_action == "block"
+    assert result.pending_approval_id is None
+    assert result.tool_output is None
+    assert "Tool output withheld" in result.message
+    assert not target.exists()
 
 
 def test_direct_ask_deny_does_not_execute(service):

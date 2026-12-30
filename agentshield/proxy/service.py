@@ -681,7 +681,9 @@ class ShieldService:
             )
         )
         if response_result.action in ("block", "ask"):
-            final_action = response_result.action
+            # The tool already ran. There is no pending approval for a response, so an
+            # ``ask`` on the result means the output is withheld, not paused for a human.
+            final_action = "block"
             message = "Tool output withheld: " + response_result.explanation
             visible_output = None
         elif response_result.action == "redact":
