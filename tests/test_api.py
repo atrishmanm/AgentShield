@@ -5,12 +5,13 @@ from fastapi.testclient import TestClient
 
 from agentshield.api.app import create_app
 from agentshield.config import Settings
+from tests.conftest import api_client
 
 
 @pytest.fixture(scope="module")
 def client(app_settings: Settings):
     app = create_app(app_settings)
-    with TestClient(app) as c:
+    with api_client(app) as c:
         yield c
 
 

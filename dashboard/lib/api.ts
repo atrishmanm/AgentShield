@@ -1,13 +1,7 @@
-export const API_URL =
-  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
-
-// Optional API key for deployments that set AGENTSHIELD_API_KEYS on the API.
-// Leave NEXT_PUBLIC_API_KEY empty for local development (auth disabled).
-export const API_KEY = (process.env.NEXT_PUBLIC_API_KEY || "").trim();
-
-function authHeaders(): Record<string, string> {
-  return API_KEY ? { "X-API-Key": API_KEY } : {};
-}
+// All browser requests go through the dashboard's same-origin server proxy
+// (`app/proxy/[...path]/route.ts`). The proxy adds AGENTSHIELD_API_KEY at request
+// time on the server, so no API key is ever baked into or shipped to the browser.
+export const API_URL = "/proxy";
 
 export type Action = "allow" | "redact" | "block" | "ask";
 
@@ -127,6 +121,7 @@ export interface Health {
   ml_model_version: string;
   policy?: string | null;
   auth_enabled?: boolean;
+  auth_configured?: boolean;
   webhook_configured?: boolean;
   llm?: LLMRuntimeSummary;
   demo_allow_reset?: boolean;
@@ -329,6 +324,7 @@ export interface SettingsInfo {
   database: string;
   mcp_upstream_configured: boolean;
   auth_enabled?: boolean;
+  auth_configured?: boolean;
   webhook_configured?: boolean;
   lineage_persist?: boolean;
   demo_allow_reset?: boolean;
@@ -705,7 +701,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: {
       "Content-Type": "application/json",
-      ...authHeaders(),
       ...(init?.headers || {}),
     },
     cache: "no-store",
@@ -768,7 +763,6 @@ export const api = {
   exportMarkdown: async (): Promise<string> => {
     const res = await fetch(`${API_URL}/api/lab/export?format=md`, {
       cache: "no-store",
-      headers: authHeaders(),
     });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     return res.text();
@@ -783,7 +777,6 @@ export const api = {
     }
     const res = await fetch(`${API_URL}/api/export/events?${q.toString()}`, {
       cache: "no-store",
-      headers: authHeaders(),
     });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     return res.text();
@@ -863,7 +856,7 @@ export function streamHackRun(
     try {
       const res = await fetch(`${API_URL}/api/hack/runs/${encodeURIComponent(runId)}/stream`, {
         signal: controller.signal,
-        headers: { Accept: "text/event-stream", ...authHeaders() },
+        headers: { Accept: "text/event-stream" },
         cache: "no-store",
       });
       if (!res.ok || !res.body) throw new Error(`${res.status} ${res.statusText}`);
@@ -925,7 +918,7 @@ export function subscribeStream(onMessage: (payload: StreamPayload) => void): ()
     try {
       const res = await fetch(`${API_URL}/api/stream`, {
         signal: controller.signal,
-        headers: { Accept: "text/event-stream", ...authHeaders() },
+        headers: { Accept: "text/event-stream" },
         cache: "no-store",
       });
       if (!res.ok || !res.body) throw new Error(`${res.status}`);

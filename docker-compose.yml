@@ -1,31 +1,37 @@
 # AgentShield — API + dashboard (+ optional Arena job).
 #
-#   docker compose up --build -d        # API on :8000, dashboard on :3000, two Mailpit labs
+#   docker compose up --build -d        # API on 127.0.0.1:8000, dashboard on 127.0.0.1:3000,
+#                                       # two Mailpit labs on localhost
 #   docker compose --profile arena run --rm arena   # regenerate Arena/forensics results
+#
+# API-key auth is ON by default and fails closed: with no keys configured the API
+# returns 401 and the dashboard proxy surfaces that error. Set the same key in .env:
+#   AGENTSHIELD_API_KEYS=change-me      # API accepts this key (comma-separated list ok)
+# or set AGENTSHIELD_API_KEY=change-me for the dashboard server. The web container
+# forwards the key server-side; it is never baked into browser JavaScript.
+# To intentionally run without auth on a trusted local machine only:
+#   AGENTSHIELD_AUTH_REQUIRED=false
+#
+# All published host ports bind 127.0.0.1 so the stack is not exposed on LAN interfaces.
 #
 # "Try to hack it" uses two local Mailpit instances with separate SMTP/UI ports:
 #   unprotected  SMTP 127.0.0.1:1025  UI http://127.0.0.1:8025
 #   protected    SMTP 127.0.0.1:1026  UI http://127.0.0.1:8026
 #
 # Optional .env values:
-#   AGENTSHIELD_API_KEYS=key1,key2      # enables API-key auth on the API
-#   NEXT_PUBLIC_API_KEY=key1            # same key baked into the dashboard build
 #   AGENTSHIELD_WEBHOOK_URL=https://... # alert webhook for block/ask incidents
-#   NEXT_PUBLIC_API_URL=http://localhost:8000
 #   AGENTSHIELD_API_PORT=8000           # host port for the API
 #   AGENTSHIELD_WEB_PORT=3000           # host port for the dashboard
+#   AGENTSHIELD_PUBLIC_BASE_URL=http://localhost:8000  # base URL shown in integration snippets
 #   AGENTSHIELD_LLM_PROVIDER=auto       # auto | ollama | openrouter | custom
 #   AGENTSHIELD_OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
 #   AGENTSHIELD_OPENROUTER_API_KEY=     # optional fallback when Ollama is not reachable
-#
-# If you enable auth, rebuild the dashboard so NEXT_PUBLIC_API_KEY is baked in:
-#   docker compose build web && docker compose up -d
 services:
   api:
     build: .
     image: agentshield-api:local
     ports:
-      - "${AGENTSHIELD_API_PORT:-8000}:8000"
+      - "127.0.0.1:${AGENTSHIELD_API_PORT:-8000}:8000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -33,10 +39,11 @@ services:
       AGENTSHIELD_SANDBOX_DIR: /data/demo_sandbox
       AGENTSHIELD_RESULTS_DIR: /app/results
       AGENTSHIELD_CORS_ORIGINS: ${AGENTSHIELD_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001}
+      AGENTSHIELD_AUTH_REQUIRED: ${AGENTSHIELD_AUTH_REQUIRED:-true}
       AGENTSHIELD_API_KEYS: ${AGENTSHIELD_API_KEYS:-}
       AGENTSHIELD_WEBHOOK_URL: ${AGENTSHIELD_WEBHOOK_URL:-}
       AGENTSHIELD_DEMO_ALLOW_RESET: ${AGENTSHIELD_DEMO_ALLOW_RESET:-true}
-      AGENTSHIELD_PUBLIC_BASE_URL: ${AGENTSHIELD_PUBLIC_BASE_URL:-}
+      AGENTSHIELD_PUBLIC_BASE_URL: ${AGENTSHIELD_PUBLIC_BASE_URL:-http://localhost:8000}
       AGENTSHIELD_LLM_PROVIDER: ${AGENTSHIELD_LLM_PROVIDER:-auto}
       AGENTSHIELD_OLLAMA_BASE_URL: ${AGENTSHIELD_OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
       AGENTSHIELD_OLLAMA_MODEL: ${AGENTSHIELD_OLLAMA_MODEL:-qwen2.5:1.5b}
@@ -75,11 +82,13 @@ services:
   web:
     build:
       context: ./dashboard
-      args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
-        NEXT_PUBLIC_API_KEY: ${NEXT_PUBLIC_API_KEY:-}
+    environment:
+      # Runtime-only server-side proxy settings; nothing here is sent to the browser.
+      AGENTSHIELD_API_URL: http://api:8000
+      AGENTSHIELD_API_KEY: ${AGENTSHIELD_API_KEY:-}
+      AGENTSHIELD_API_KEYS: ${AGENTSHIELD_API_KEYS:-}
     ports:
-      - "${AGENTSHIELD_WEB_PORT:-3000}:3000"
+      - "127.0.0.1:${AGENTSHIELD_WEB_PORT:-3000}:3000"
     depends_on:
       api:
         condition: service_healthy

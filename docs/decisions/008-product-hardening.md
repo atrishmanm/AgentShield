@@ -1,7 +1,7 @@
 # 008 — Product hardening: auth, audit export, webhook alerts, persistent provenance, MCP stdio bridge, working containers
 
 Date: 2026-12-25
-Status: accepted
+Status: accepted; auth/proxy/Docker-binding/CI parts amended by `010-hardening-followups.md`
 Supports: post-pause verification; goal of an industry-usable, payable deployment.
 
 ## Context

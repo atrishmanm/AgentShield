@@ -54,23 +54,47 @@ Useful env vars (see `.env.example`): `AGENTSHIELD_LLM_PROVIDER=auto|ollama|open
 ## Live API and browser E2E environment
 
 ```bash
-# API (auth disabled by default)
+# API: auth is required by default and fails closed without keys (401 except /api/health).
+# Set a key for local runs; pass the same key to the scripts as AGENTSHIELD_API_KEY.
+#   $env:AGENTSHIELD_API_KEYS='change-me'            (PowerShell)
+#   export AGENTSHIELD_API_KEYS=change-me            (bash)
 .venv/Scripts/python.exe -m uvicorn agentshield.api.app:app --host 127.0.0.1 --port 8000
 
-# Production dashboard build (repeat build when NEXT_PUBLIC_* changes)
+# Production dashboard build (build once; API URL/key are runtime server env, not baked in)
 cd dashboard
-NEXT_PUBLIC_API_URL=http://localhost:8000 npm run build
+npm run build
+# Windows PowerShell:
+$env:AGENTSHIELD_API_URL='http://127.0.0.1:8000'; $env:AGENTSHIELD_API_KEY='change-me'
 node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
 
 # If port 3000 is occupied, start the dashboard on 3001 (CORS allows 3001 by default):
 #   node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3001
-# and point the scripts at it:
-AGENTSHIELD_UI_URL=http://127.0.0.1:3001 .venv/Scripts/python.exe scripts/browser_e2e.py
+# and point the scripts at it (browser requests go through the dashboard /proxy route,
+# so API and UI can use different ports/hosts):
+AGENTSHIELD_API_KEY=change-me AGENTSHIELD_UI_URL=http://127.0.0.1:3001 .venv/Scripts/python.exe scripts/browser_e2e.py
 ```
 
-Auth mode for E2E: set `AGENTSHIELD_API_KEYS=<key>` for the API, rebuild the dashboard
-with `NEXT_PUBLIC_API_KEY=<key>`, and pass `AGENTSHIELD_API_KEY=<key>` to the scripts.
-Webhook tests can point `AGENTSHIELD_WEBHOOK_URL` at a local capture server.
+Auth mode for E2E: set `AGENTSHIELD_API_KEYS=<key>` on the API, set the same key as
+`AGENTSHIELD_API_KEY` on the dashboard server process, and pass
+`AGENTSHIELD_API_KEY=<key>` to `scripts/e2e_virtual.py`, `browser_smoke.py` and
+`browser_e2e.py` for their direct API calls. To run E2E with auth intentionally off, set
+`AGENTSHIELD_AUTH_REQUIRED=false` on the API. Webhook tests can point
+`AGENTSHIELD_WEBHOOK_URL` at a local capture server.
+
+## Fresh-clone ModelGuard Lab data and models
+
+`data/processed/*.jsonl` and `data/curated/*` are committed, while
+`data/raw/*.jsonl`, `data/raw/eval_suite/` and `artifacts/models/*.joblib` are gitignored.
+On a fresh clone, run:
+
+```bash
+python scripts/build_dataset.py          # works without data/raw (uses curated data)
+python scripts/train_models.py --version v1
+python -m pytest -q                      # test_lab_endpoints / test_run_lab_smoke now run
+```
+
+CI runs these steps before pytest so ModelGuard Lab and the lab API tests pass from a
+clean checkout.
 
 ## Expected raw logs
 
@@ -88,11 +112,13 @@ Webhook tests can point `AGENTSHIELD_WEBHOOK_URL` at a local capture server.
 ## Docker (built and compose-verified 2026-12-29)
 
 ```bash
-# API on :8000, dashboard on :3000 (default)
+# API on 127.0.0.1:8000, dashboard on 127.0.0.1:3000 (default), both bound to localhost.
+# Set AGENTSHIELD_API_KEYS first (auth is on by default and fails closed without keys);
+# compose forwards the same value to the web server-side proxy.
 docker compose build api web
-docker compose up -d
+AGENTSHIELD_API_KEYS=change-me docker compose up -d
 curl http://127.0.0.1:8000/api/health
-curl http://127.0.0.1:8000/api/llm/status   # should reach host Ollama via host.docker.internal
+curl -H "X-API-Key: change-me" http://127.0.0.1:8000/api/llm/status   # host Ollama via host.docker.internal
 docker compose run --rm arena                # optional: regenerate Arena/forensics results
 docker compose down
 ```
@@ -114,9 +140,13 @@ $env:AGENTSHIELD_UI_URL='http://127.0.0.1:3100'
 on Windows Docker Desktop this reached the host's `127.0.0.1:11434` and
 `/api/llm/status` reported `active=ollama`, `qwen2.5:1.5b`. OpenRouter can be enabled with
 `AGENTSHIELD_OPENROUTER_API_KEY` in the environment or a local `.env` file; `keys.txt` is
-deliberately not mounted/copied into the container (`AGENTSHIELD_LLM_KEYS_FILE=""`). The web
-image bakes `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_API_KEY` at build time, so rebuild `web`
-when either changes. `keys.txt`, databases, `.venv`, `node_modules`, `dashboard/.next`,
+deliberately not mounted/copied into the container (`AGENTSHIELD_LLM_KEYS_FILE=""`).
+Published API/web ports bind `127.0.0.1`; the browser talks only to the dashboard's
+same-origin `/proxy/*` route, and the web container reaches the API at
+`AGENTSHIELD_API_URL=http://api:8000` while adding the key from runtime env
+(`AGENTSHIELD_API_KEY`, or the first key of `AGENTSHIELD_API_KEYS`). No API key is
+baked into the browser bundle; changing the key only needs `docker compose up -d`.
+`keys.txt`, databases, `.venv`, `node_modules`, `dashboard/.next`,
 `results/e2e` and `results/raw` are excluded from the build context by `.dockerignore`.
 
 The 2026-12-29 Compose run passed 66/66 live API checks, 74/74 browser E2E checks and

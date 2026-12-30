@@ -4,10 +4,20 @@ import os
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
 from agentshield.config import Settings, get_settings
 from agentshield.proxy.service import ShieldService
 from tests.smtp_sink import SMTPSink
+
+TEST_API_KEY = "test-api-key"
+
+
+def api_client(app) -> TestClient:
+    """TestClient that authenticates with the test deployment's API key."""
+    client = TestClient(app)
+    client.headers.update({"X-API-Key": TEST_API_KEY})
+    return client
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -44,6 +54,7 @@ def test_settings(tmp_path: Path) -> Settings:
         database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
         sandbox_dir=tmp_path / "demo_sandbox",
         results_dir=tmp_path / "results",
+        api_keys=TEST_API_KEY,
     )
 
 
@@ -63,6 +74,7 @@ def app_settings(tmp_path_factory: pytest.TempPathFactory) -> Settings:
         database_url=f"sqlite:///{(tmp / 'api.db').as_posix()}",
         sandbox_dir=tmp / "demo_sandbox",
         results_dir=tmp / "results",
+        api_keys=TEST_API_KEY,
     )
 
 

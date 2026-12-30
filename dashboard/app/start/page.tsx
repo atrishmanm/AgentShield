@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActionBadge, Button, Card, ErrorBox, PageHeader } from "@/components/ui";
 import {
-  API_URL,
   api,
   DemoRouteResult,
   Health,
@@ -131,7 +130,7 @@ export default function GetStartedPage() {
             label="API"
             value={health ? `Connected · v${health.version}` : checking ? "Checking…" : "Offline"}
             tone={health ? "text-emerald-300" : "text-rose-300"}
-            detail={API_URL}
+            detail={guide?.base_url || "via dashboard server proxy"}
           />
           <StatusTile
             label="Policy & mode"
@@ -145,7 +144,13 @@ export default function GetStartedPage() {
           />
           <StatusTile
             label="Access control"
-            value={health?.auth_enabled ? "API key required" : "Auth disabled (local)"}
+            value={
+              health?.auth_enabled
+                ? health.auth_configured
+                  ? "API key required"
+                  : "Auth required — no keys configured (401)"
+                : "Auth disabled (explicit)"
+            }
             detail={health?.webhook_configured ? "webhook alerts configured" : "webhook alerts off"}
           />
         </div>
@@ -183,7 +188,13 @@ export default function GetStartedPage() {
           <div className="rounded-lg border border-slate-800 px-3 py-3">
             <div className="text-xs font-medium text-slate-300">Your connection details</div>
             <div className="mt-2 space-y-2 text-xs">
-              <CopyRow label="Base URL" value={guide?.base_url || API_URL} onCopy={() => copy(guide?.base_url || API_URL, "base")} copied={copied === "base"} />
+              <CopyRow
+                label="Base URL"
+                value={guide?.base_url || "via dashboard server proxy"}
+                onCopy={() => copy(guide?.base_url || "", "base")}
+                copied={copied === "base"}
+                hideCopy={!guide?.base_url}
+              />
               <CopyRow
                 label="Auth header"
                 value={guide?.auth.enabled ? "X-API-Key: <your-api-key>" : "none (auth disabled)"}

@@ -6,14 +6,26 @@ import json
 from typing import Any
 
 
-def build_integration_guide(base_url: str, *, auth_enabled: bool) -> dict[str, Any]:
+def build_integration_guide(
+    base_url: str, *, auth_enabled: bool, auth_configured: bool = True
+) -> dict[str, Any]:
     base = base_url.rstrip("/")
-    auth_note = (
-        "API-key auth is enabled: send your key as `X-API-Key: <key>` (or `Authorization: Bearer <key>`) "
-        "on every /api, /v1 and /mcp request. /api/health and /docs stay public."
-        if auth_enabled
-        else "API-key auth is disabled for this deployment (no header needed). Set AGENTSHIELD_API_KEYS to enable it."
-    )
+    if auth_enabled and not auth_configured:
+        auth_note = (
+            "API-key auth is required by default, but this server has no keys configured yet and "
+            "fails closed (HTTP 401). Set AGENTSHIELD_API_KEYS on the API and trust the same key "
+            "to the dashboard server via AGENTSHIELD_API_KEY."
+        )
+    elif auth_enabled:
+        auth_note = (
+            "API-key auth is enabled: send your key as `X-API-Key: <key>` (or `Authorization: Bearer <key>`) "
+            "on every /api, /v1 and /mcp request. /api/health and /docs stay public."
+        )
+    else:
+        auth_note = (
+            "API-key auth is explicitly disabled for this deployment (no header needed). "
+            "Set AGENTSHIELD_AUTH_REQUIRED=true and AGENTSHIELD_API_KEYS to enforce it."
+        )
     # Header fragments for snippets
     py_headers = (
         'HEADERS = {"X-API-Key": "<your-api-key>"}'

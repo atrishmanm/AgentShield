@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 
 from agentshield.agent.loop import AgentLoop
 from agentshield.api.app import create_app
@@ -200,6 +199,8 @@ def test_agent_loop_propagates_router_outage(service):
 
 
 def test_agent_api_endpoint(tmp_path: Path):
+    from tests.conftest import api_client
+
     settings = Settings(
         database_url=f"sqlite:///{(tmp_path / 'agent_api.db').as_posix()}",
         sandbox_dir=tmp_path / "sandbox",
@@ -207,8 +208,9 @@ def test_agent_api_endpoint(tmp_path: Path):
         ollama_base_url="http://127.0.0.1:9/v1",
         openrouter_base_url="http://127.0.0.1:9/v1",
         llm_keys_file="",
+        api_keys="test-api-key",
     )
-    with TestClient(create_app(settings)) as client:
+    with api_client(create_app(settings)) as client:
         # No provider reachable: explicit 503 (not a canned answer).
         assert client.post("/api/agent/run", json={"task": "Read notes.txt"}).status_code == 503
 

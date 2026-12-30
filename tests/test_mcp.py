@@ -4,10 +4,11 @@ from fastapi.testclient import TestClient
 
 from agentshield.api.app import create_app
 from agentshield.config import Settings
+from tests.conftest import api_client
 
 
 def _client(settings: Settings) -> TestClient:
-    return TestClient(create_app(settings))
+    return api_client(create_app(settings))
 
 
 def test_mcp_initialize_and_list_tools(app_settings: Settings):

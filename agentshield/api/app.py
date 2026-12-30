@@ -60,8 +60,9 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
 
     app = FastAPI(title="AgentShield", version=__version__, lifespan=lifespan)
 
-    # Optional API-key auth. Registered BEFORE CORS so CORS remains the outermost layer
-    # and 401 responses still carry CORS headers for browser clients.
+    # API-key auth is enforced by default and fails closed when no key is configured.
+    # Registered BEFORE CORS so CORS remains the outermost layer and 401 responses still
+    # carry CORS headers for browser clients.
     if settings.auth_enabled:
         valid_keys = settings.api_key_list
         public_paths = {"/api/health", "/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
@@ -70,6 +71,19 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
         async def api_key_auth(request: Request, call_next):
             if request.method == "OPTIONS" or request.url.path in public_paths:
                 return await call_next(request)
+            if not valid_keys:
+                return JSONResponse(
+                    {
+                        "detail": (
+                            "API authentication is required but no API keys are configured. "
+                            "Set AGENTSHIELD_API_KEYS on the API (and AGENTSHIELD_API_KEY on the "
+                            "dashboard server), or explicitly set AGENTSHIELD_AUTH_REQUIRED=false "
+                            "for a trusted local-only deployment."
+                        )
+                    },
+                    status_code=401,
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
             supplied = (request.headers.get("x-api-key") or "").strip()
             if not supplied:
                 auth_header = request.headers.get("authorization") or ""
@@ -113,6 +127,7 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
             "ml_model_version": s.ml_layer.model_version_label,
             "policy": f"{policy_row.name} v{policy_row.version}" if policy_row else None,
             "auth_enabled": s.settings.auth_enabled,
+            "auth_configured": s.settings.auth_configured,
             "webhook_configured": bool(s.settings.webhook_url),
             "llm": s.llm_router.summary(),
             "demo_allow_reset": s.settings.demo_allow_reset,
@@ -587,6 +602,7 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
             "database": s.settings.database_url.split("://")[0],
             "mcp_upstream_configured": bool(s.settings.mcp_upstream_url),
             "auth_enabled": s.settings.auth_enabled,
+            "auth_configured": s.settings.auth_configured,
             "webhook_configured": bool(s.settings.webhook_url),
             "lineage_persist": s.settings.lineage_persist,
             "demo_allow_reset": s.settings.demo_allow_reset,
@@ -637,7 +653,11 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
 
         s = svc(request)
         base = (s.settings.public_base_url or str(request.base_url)).rstrip("/")
-        return build_integration_guide(base, auth_enabled=s.settings.auth_enabled)
+        return build_integration_guide(
+            base,
+            auth_enabled=s.settings.auth_enabled,
+            auth_configured=s.settings.auth_configured,
+        )
 
     # ------------------------------------------------------------------ simulator (explicitly "Simulated", offline only)
     SIMULATED_LABEL = (

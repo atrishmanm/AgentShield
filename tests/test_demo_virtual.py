@@ -409,6 +409,8 @@ def test_demo_and_llm_api_endpoints(tmp_path: Path):
     from agentshield.api.app import create_app
     from agentshield.api.guide import build_integration_guide
 
+    from tests.conftest import api_client
+
     settings = Settings(
         database_url=f"sqlite:///{(tmp_path / 'demo_api.db').as_posix()}",
         sandbox_dir=tmp_path / "demo_sandbox",
@@ -417,8 +419,9 @@ def test_demo_and_llm_api_endpoints(tmp_path: Path):
         openrouter_base_url="http://127.0.0.1:9/v1",
         llm_keys_file="",
         webhook_url=None,
+        api_keys="test-api-key",
     )
-    with TestClient(create_app(settings=settings)) as client:
+    with api_client(create_app(settings=settings)) as client:
         health = client.get("/api/health").json()
         assert health["llm"]["providers"][0]["name"] == "ollama"
         assert health["demo_allow_reset"] is True
@@ -470,12 +473,13 @@ def test_demo_and_llm_api_endpoints(tmp_path: Path):
 
         guide = client.get("/api/integrations/guide").json()
         assert guide["base_url"].startswith("http://testserver")
-        assert guide["auth"]["enabled"] is False
+        assert guide["auth"]["enabled"] is True
+        assert "X-API-Key" in guide["auth"]["note"]
         ids = {s["id"] for s in guide["snippets"]}
         assert {"curl-execute", "python-execute", "node-execute", "mcp-http", "mcp-stdio", "env"} <= ids
         python_snippet = next(s for s in guide["snippets"] if s["id"] == "python-execute")
         assert "/v1/proxy/execute" in python_snippet["code"]
-        assert "X-API-Key" not in python_snippet["code"]
+        assert "X-API-Key" in python_snippet["code"]
         assert any(ep["path"] == "/api/demo/route" for ep in guide["endpoints"])
 
     # auth-enabled variant: snippets and notes include the API key placeholder
@@ -501,7 +505,14 @@ def test_demo_and_llm_api_endpoints(tmp_path: Path):
             "public_base_url": "https://shield.example.com",
         }
     )
-    with TestClient(create_app(settings=settings2)) as client:
+    with api_client(create_app(settings=settings2)) as client:
         assert client.post("/api/demo/reset").status_code == 403
         assert client.get("/api/demo/catalog").json()["demo_allow_reset"] is False
         assert client.get("/api/integrations/guide").json()["base_url"] == "https://shield.example.com"
+
+    # Explicit insecure opt-out is still possible for trusted local-only use.
+    off = settings.model_copy(update={"auth_required": False, "api_keys": ""})
+    with TestClient(create_app(settings=off)) as client:
+        assert client.get("/api/stats").status_code == 200
+        assert client.get("/api/health").json()["auth_enabled"] is False
+        assert client.get("/api/integrations/guide").json()["auth"]["enabled"] is False

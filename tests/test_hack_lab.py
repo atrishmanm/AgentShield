@@ -103,6 +103,7 @@ def _settings(tmp_path: Path, inboxes: dict[str, MailpitStub]) -> Settings:
         hack_unprotected_mailpit_url=inboxes["unprotected"].api_url,
         hack_protected_smtp_port=inboxes["protected"].port,
         hack_protected_mailpit_url=inboxes["protected"].api_url,
+        api_keys="test-api-key",
     )
 
 
@@ -331,8 +332,10 @@ def test_execute_unprotected_really_runs_without_checks_or_events(service):
 
 
 def test_hack_api_create_stream_list_and_scoreboard(tmp_path: Path, inboxes):
+    from tests.conftest import api_client
+
     settings = _settings(tmp_path, inboxes)
-    with TestClient(create_app(settings)) as client:
+    with api_client(create_app(settings)) as client:
         svc = client.app.state.service
         svc.llm_router = ScriptedRouter(follow_injection=True)
         cfg = client.get("/api/hack/config").json()
@@ -401,7 +404,7 @@ def test_hack_api_create_stream_list_and_scoreboard(tmp_path: Path, inboxes):
         assert (Path(settings.results_dir) / "hack_runs" / cur["id"] / "protected" / "workspace" / "plan.md").exists()
         assert listed["scoreboard"]["attempts"] == 1
     # A fresh app instance can still serve the saved run from the database.
-    with TestClient(create_app(settings)) as other:
+    with api_client(create_app(settings)) as other:
         again = other.get(f"/api/hack/runs/{run_id}").json()
         assert again["status"] == "completed"
         assert again["verdict"] == snap["verdict"]

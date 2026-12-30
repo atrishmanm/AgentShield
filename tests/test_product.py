@@ -28,11 +28,21 @@ BENIGN_CALL = {
 }
 
 
+TEST_API_KEY = "test-api-key"
+
+
+def api_client(app) -> TestClient:
+    client = TestClient(app)
+    client.headers.update({"X-API-Key": TEST_API_KEY})
+    return client
+
+
 def make_settings(tmp_path: Path, **overrides) -> Settings:
     base = dict(
         database_url=f"sqlite:///{(tmp_path / 'product.db').as_posix()}",
         sandbox_dir=tmp_path / "demo_sandbox",
         results_dir=tmp_path / "results",
+        api_keys=TEST_API_KEY,
     )
     base.update(overrides)
     return Settings(**base)
@@ -41,22 +51,44 @@ def make_settings(tmp_path: Path, **overrides) -> Settings:
 # --------------------------------------------------------------------------- auth
 
 
-def test_auth_disabled_by_default(tmp_path: Path):
-    settings = make_settings(tmp_path)
+def test_auth_fails_closed_when_no_api_keys_configured(tmp_path: Path):
+    settings = make_settings(tmp_path, api_keys="")
+    assert settings.auth_enabled is True
+    assert settings.auth_configured is False
+    with TestClient(create_app(settings=settings)) as client:
+        # No key configured means every protected route is rejected, never open.
+        for path in ("/api/stats", "/api/events", "/api/settings", "/api/lab/attacks"):
+            r = client.get(path)
+            assert r.status_code == 401, path
+            assert "AGENTSHIELD_API_KEYS" in r.json()["detail"]
+        assert client.post("/v1/tool-call", json=BENIGN_CALL).status_code == 401
+        assert client.get("/api/stats", headers={"X-API-Key": "anything"}).status_code == 401
+        health = client.get("/api/health").json()
+        assert health["auth_enabled"] is True
+        assert health["auth_configured"] is False
+
+
+def test_auth_can_be_explicitly_disabled_for_trusted_local_use(tmp_path: Path):
+    settings = make_settings(tmp_path, api_keys="", auth_required=False)
     assert settings.auth_enabled is False
     with TestClient(create_app(settings=settings)) as client:
         assert client.get("/api/stats").status_code == 200
         health = client.get("/api/health").json()
         assert health["auth_enabled"] is False
+        guide = client.get("/api/integrations/guide").json()
+        assert guide["auth"]["enabled"] is False
+        assert "explicitly disabled" in guide["auth"]["note"]
 
 
 def test_api_key_auth_protects_routes_but_not_health(tmp_path: Path):
     settings = make_settings(tmp_path, api_keys="key-one, key-two")
     assert settings.auth_enabled is True
+    assert settings.auth_configured is True
     with TestClient(create_app(settings=settings)) as client:
         # health and docs stay public for probes
         assert client.get("/api/health").status_code == 200
         assert client.get("/api/health").json()["auth_enabled"] is True
+        assert client.get("/api/health").json()["auth_configured"] is True
         assert client.get("/openapi.json").status_code == 200
 
         # everything else is rejected without a valid key
@@ -106,7 +138,7 @@ def test_api_key_auth_protects_routes_but_not_health(tmp_path: Path):
 
 def test_export_events_jsonl_csv_and_filters(tmp_path: Path):
     settings = make_settings(tmp_path)
-    with TestClient(create_app(settings=settings)) as client:
+    with api_client(create_app(settings=settings)) as client:
         assert client.post("/v1/tool-call", json=BLOCKED_CALL).status_code == 200
         assert client.post("/v1/tool-call", json=BENIGN_CALL).status_code == 200
 
@@ -185,7 +217,7 @@ def test_webhook_fires_for_block_but_not_for_benign(tmp_path: Path):
     url = f"http://127.0.0.1:{server.server_address[1]}/hook"
     try:
         settings = make_settings(tmp_path, webhook_url=url, webhook_timeout_s=2.0)
-        with TestClient(create_app(settings=settings)) as client:
+        with api_client(create_app(settings=settings)) as client:
             assert client.get("/api/health").json()["webhook_configured"] is True
             assert client.get("/api/settings").json()["webhook_configured"] is True
 
@@ -220,7 +252,7 @@ def test_webhook_fires_for_block_but_not_for_benign(tmp_path: Path):
 def test_webhook_failure_never_blocks_enforcement(tmp_path: Path):
     # port 9 (discard) is closed here; the call must still succeed and return its decision
     settings = make_settings(tmp_path, webhook_url="http://127.0.0.1:9/unreachable", webhook_timeout_s=0.5)
-    with TestClient(create_app(settings=settings)) as client:
+    with api_client(create_app(settings=settings)) as client:
         t0 = time.perf_counter()
         r = client.post("/v1/tool-call", json=BLOCKED_CALL)
         elapsed = time.perf_counter() - t0
@@ -424,7 +456,17 @@ def test_mcp_stdio_bridge_against_live_api(tmp_path: Path):
         ]
         stdin_text = "\n".join(json.dumps(m) for m in messages) + "\n"
         proc = subprocess.run(
-            [sys.executable, "-m", "agentshield.proxy.mcp_stdio", "--url", f"http://127.0.0.1:{port}", "--session-id", "stdio-session"],
+            [
+                sys.executable,
+                "-m",
+                "agentshield.proxy.mcp_stdio",
+                "--url",
+                f"http://127.0.0.1:{port}",
+                "--api-key",
+                TEST_API_KEY,
+                "--session-id",
+                "stdio-session",
+            ],
             input=stdin_text,
             capture_output=True,
             text=True,

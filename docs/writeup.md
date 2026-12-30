@@ -28,7 +28,7 @@
    counterfactual replay that removes the injected span and re-runs inference.
 4. **Runtime proxy product** — FastAPI proxy, rules/DLP, YAML policy, ML classifier
    (advisory), sequence layer, SQLite audit, MCP HTTP + stdio adapter, dashboard,
-   optional API-key auth, JSONL/CSV export, webhook alerts, DB-persisted Lineage, and
+   fail-closed API-key auth, JSONL/CSV export, webhook alerts, DB-persisted Lineage, and
    guided onboarding + demo routing:
    - **`/start` (Get Started)** walks through checking `/api/health` and LLM providers,
      copying a ready-to-run integration snippet (curl / Python / Node / MCP HTTP / MCP

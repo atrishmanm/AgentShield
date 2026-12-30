@@ -147,10 +147,13 @@ def test_external_probe_lists_gateways():
 
 
 def test_arena_and_forensics_api_endpoints(tmp_path: Path):
+    from tests.conftest import api_client
+
     settings = Settings(
         database_url=f"sqlite:///{(tmp_path / 'api.db').as_posix()}",
         sandbox_dir=tmp_path / "demo_sandbox",
         results_dir=tmp_path / "results",
+        api_keys="test-api-key",
     )
     (tmp_path / "results" / "arena").mkdir(parents=True)
     (tmp_path / "results" / "forensics").mkdir(parents=True)
@@ -171,7 +174,7 @@ def test_arena_and_forensics_api_endpoints(tmp_path: Path):
     )
     (tmp_path / "results" / "attribution_latest.json").write_text("{}", encoding="utf-8")
     app = create_app(settings)
-    with TestClient(app) as client:
+    with api_client(app) as client:
         assert client.get("/api/arena/summary").json()["suite"] == "declass"
         assert client.get("/api/arena/ablation").json()["suite"] == "declass"
         assert client.get("/api/attribution").json() == {}
@@ -185,9 +188,10 @@ def test_arena_and_forensics_api_endpoints(tmp_path: Path):
             database_url=f"sqlite:///{(tmp_path / 'api2.db').as_posix()}",
             sandbox_dir=tmp_path / "demo_sandbox",
             results_dir=tmp_path / "empty_results",
+            api_keys="test-api-key",
         )
     )
-    with TestClient(app2) as client:
+    with api_client(app2) as client:
         r = client.get("/api/arena/summary")
         assert r.status_code == 404
         assert "run_arena" in r.json()["detail"] or "run_" in r.json()["detail"]

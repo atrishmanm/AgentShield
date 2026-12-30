@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, ErrorBox, PageHeader } from "@/components/ui";
-import { API_URL, api, Health, LLMStatus, SettingsInfo } from "@/lib/api";
+import { api, Health, IntegrationGuide, LLMStatus, SettingsInfo } from "@/lib/api";
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState<SettingsInfo | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
+  const [guide, setGuide] = useState<IntegrationGuide | null>(null);
   const [llm, setLlm] = useState<LLMStatus | null>(null);
   const [llmChecking, setLlmChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,9 +27,10 @@ export default function SettingsPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const [s, h] = await Promise.all([api.settings(), api.health()]);
+        const [s, h, g] = await Promise.all([api.settings(), api.health(), api.integrationGuide()]);
         setSettings(s);
         setHealth(h);
+        setGuide(g);
         setError(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
@@ -60,7 +62,7 @@ export default function SettingsPage() {
         <p className="text-sm text-slate-400">Loading settings…</p>
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
-          <Card title="Runtime" subtitle={`API base: ${API_URL}`}>
+          <Card title="Runtime" subtitle={`API base: ${guide?.base_url || "via dashboard server proxy"}`}>
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <Info label="Mode" value={settings.mode} />
               <Info label="ML model" value={settings.ml_model_version} />
@@ -68,7 +70,16 @@ export default function SettingsPage() {
               <Info label="MCP upstream" value={settings.mcp_upstream_configured ? "configured" : "direct demo tools"} />
               <Info label="API version" value={health?.version || "—"} />
               <Info label="Active policy" value={health?.policy || "—"} />
-              <Info label="API auth" value={settings.auth_enabled ? "API key required" : "disabled (local)"} />
+              <Info
+                label="API auth"
+                value={
+                  settings.auth_enabled
+                    ? settings.auth_configured
+                      ? "API key required"
+                      : "required — no keys configured (401)"
+                    : "disabled (explicit)"
+                }
+              />
               <Info label="Webhook alerts" value={settings.webhook_configured ? "configured" : "disabled"} />
               <Info label="Lineage persistence" value={settings.lineage_persist ? "database" : "memory only"} />
             </dl>
@@ -91,7 +102,7 @@ export default function SettingsPage() {
             <div className="space-y-2">
               {Object.entries(settings.integrations).map(([k, value]) => {
                 const isPath = value.startsWith("/");
-                const target = isPath ? `${API_URL}${value}` : value;
+                const target = isPath ? `${guide?.base_url || ""}${value}` : value;
                 return (
                   <div key={k} className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 px-3 py-2">
                     <div className="min-w-0">

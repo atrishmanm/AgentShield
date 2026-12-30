@@ -35,7 +35,7 @@ baseline; rename deferred).
 - **Runtime proxy** — `POST /v1/proxy/execute` (and `/v1/tool-call`, `/v1/tool-result`,
   MCP HTTP `POST /mcp`, MCP stdio bridge) in front of agent tool calls: YAML policy,
   rules/DLP, advisory ML classifier, session taint layer, request/response inspection,
-  approval gates, SQLite audit, SSE live events, optional API-key auth, JSONL/CSV export
+  approval gates, SQLite audit, SSE live events, fail-closed API-key auth, JSONL/CSV export
   and webhook alerts.
 - **Arena** — reproducible tasks × defences × attackers harness with raw JSONL logs,
   Wilson 95% intervals, adaptive attackers (deterministic iterative search plus a
@@ -86,12 +86,15 @@ make llm-attacker               # Tier 6 LLM attacker (Ollama Qwen first, OpenRo
 ```
 
 Direct commands and output paths are in `docs/reproducibility.md`. Docker:
-`docker compose up --build -d` (API on :8000, dashboard on :3000; override
+`AGENTSHIELD_API_KEYS=change-me docker compose up --build -d` (API on
+`127.0.0.1:8000`, dashboard on `127.0.0.1:3000`; set `AGENTSHIELD_API_KEY=change-me`
+too if you prefer the explicit variable name for the web proxy; override
 `AGENTSHIELD_API_PORT`/`AGENTSHIELD_WEB_PORT` to change ports and add the web origin to
 `AGENTSHIELD_CORS_ORIGINS` if the dashboard port is not 3000/3001) and
-`docker compose run --rm arena` for the Arena job. The API container reaches a host Ollama
-through `http://host.docker.internal:11434/v1` (set in `docker-compose.yml`); the images
-were rebuilt and the Compose stack verified on 2026-12-29 (see `RESULTS.md`).
+`docker compose run --rm arena` for the Arena job. All published Compose ports bind
+`127.0.0.1`. API-key auth is required by default and fails closed when no keys are
+configured (HTTP 401). The API container reaches a host Ollama through
+`http://host.docker.internal:11434/v1` (set in `docker-compose.yml`).
 
 ## Local LLM setup (optional but recommended)
 
@@ -121,9 +124,23 @@ per-provider reason and set-up hint; they never invent an answer.
 ## Dashboard
 
 ```bash
-.venv/Scripts/python.exe -m uvicorn agentshield.api.app:app --port 8000
-cd dashboard && npm run build && npm run start -- -p 3000   # http://localhost:3000
+# API: auth is required by default and fails closed with no keys configured.
+AGENTSHIELD_API_KEYS=change-me .venv/Scripts/python.exe -m uvicorn agentshield.api.app:app --host 127.0.0.1 --port 8000
+
+# Dashboard: built once; runtime server env is read by the same-origin /proxy/* route.
+cd dashboard && npm run build
+AGENTSHIELD_API_URL=http://127.0.0.1:8000 AGENTSHIELD_API_KEY=change-me npm run start -- -p 3000   # http://localhost:3000
 ```
+
+API-key auth is **on by default** (`AGENTSHIELD_AUTH_REQUIRED=true`) and fails closed:
+until `AGENTSHIELD_API_KEYS` is set, every `/api`, `/v1` and `/mcp` route returns 401
+except `/api/health` and docs. Callers send `X-API-Key: <key>` or
+`Authorization: Bearer <key>`. The browser never sees the key: dashboard requests go
+through the Next.js server proxy at `/proxy/*`, which adds `AGENTSHIELD_API_KEY` (or the
+first key from `AGENTSHIELD_API_KEYS`) at request time from runtime env. Changing the key
+therefore only needs a dashboard restart, not a rebuild. Set
+`AGENTSHIELD_AUTH_REQUIRED=false` only for an intentionally unauthenticated local
+deployment.
 
 Pages: **Get Started** (`/start`), **Demo Routing** (`/demo`), **Live Monitor**,
 **Arena** (leaderboard + Pareto + ablation), **Replay Theater** (defence outcomes per
@@ -134,11 +151,10 @@ The Arena/Replay/Lineage/Forensics pages read saved results through `/api/arena/
 `/api/forensics/*`; run the scripts above before opening them.
 
 Default CORS allows `localhost`/`127.0.0.1` on ports 3000 and 3001; set
-`AGENTSHIELD_CORS_ORIGINS` for any other origin. API auth is optional
-(`AGENTSHIELD_API_KEYS`); when enabled, send `X-API-Key` or `Authorization: Bearer` and
-rebuild the dashboard with `NEXT_PUBLIC_API_KEY`.
+`AGENTSHIELD_CORS_ORIGINS` for any other origin.
 
-Tests that need running services (API on :8000, dashboard on :3000 or :3001):
+Tests that need running services (API on :8000, dashboard on :3000 or :3001, with
+`AGENTSHIELD_API_KEY` set for the scripts when auth is enabled — which is the default):
 
 ```bash
 make e2e-virtual     # 66 checks against the live API: tools, 15 attack recipes, execute, MCP, audit, policies, demo routing, LLM chat/agent, result APIs

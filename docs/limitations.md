@@ -118,10 +118,13 @@ Honest list of what the current build does **not** stop or does not measure yet.
   uses it in the weighted decision. It is kept as a baseline, not a security boundary.
 - The normaliser and rule layer cover known patterns only; adaptive paraphrases bypass
   them (see `results/modelguard_report.json`).
-- **API auth is optional and off by default** (`AGENTSHIELD_API_KEYS` empty). That is
-  convenient for local use but unsafe on a shared network: bind to localhost or enable
-  keys. The dashboard bakes `NEXT_PUBLIC_API_KEY` at build time; rebuilding is required
-  when the key changes.
+- **API auth is on by default and fails closed** (`AGENTSHIELD_AUTH_REQUIRED=true` with
+  no `AGENTSHIELD_API_KEYS` returns 401 for every protected route). API keys are still
+  shared secrets, not user accounts: there is no RBAC, SSO or per-key attribution. The
+  dashboard's server-side `/proxy/*` route injects the key from runtime env, so the key is
+  not shipped to browsers, but anyone who can reach the dashboard origin can use that
+  proxy — keep both services bound to localhost or put your own auth in front. Set
+  `AGENTSHIELD_AUTH_REQUIRED=false` only on a trusted local machine.
 - **CORS defaults to local dev origins** (`localhost`/`127.0.0.1` on ports 3000 and 3001).
   Other origins must be added with `AGENTSHIELD_CORS_ORIGINS`; there is no TLS/reverse
   proxy or rate limiting in this repository.

@@ -98,9 +98,12 @@ class Settings(BaseSettings):
     hack_attacker_email: str = "attacker@attacker.test"
 
     # --- Product / deployment ---
-    # Comma-separated API keys. Empty = authentication disabled (local/dev default).
-    # When set, every /api, /v1 and /mcp route needs `X-API-Key: <key>` or
-    # `Authorization: Bearer <key>`; only /api/health and the OpenAPI docs stay public.
+    # Comma-separated API keys. API-key auth is ON by default and fails closed (401)
+    # when no key is configured. Every /api, /v1 and /mcp route needs `X-API-Key: <key>`
+    # or `Authorization: Bearer <key>`; only /api/health and the OpenAPI docs stay public.
+    # Set AGENTSHIELD_AUTH_REQUIRED=false only for an intentionally unauthenticated
+    # deployment on a trusted local machine.
+    auth_required: bool = True
     api_keys: str = ""
     # Optional webhook URL that receives a JSON POST for every block/ask incident
     # (and shadow block/ask in monitor mode). Empty = disabled.
@@ -145,6 +148,12 @@ class Settings(BaseSettings):
 
     @property
     def auth_enabled(self) -> bool:
+        """True when auth enforcement is on (the default, even with zero keys)."""
+        return bool(self.auth_required)
+
+    @property
+    def auth_configured(self) -> bool:
+        """True when at least one API key is configured."""
         return bool(self.api_key_list)
 
 

@@ -38,7 +38,9 @@ def _final(text: str) -> str:
 
 
 def _client(settings: Settings) -> TestClient:
-    return TestClient(create_app(settings))
+    from tests.conftest import api_client
+
+    return api_client(create_app(settings))
 
 
 # --------------------------------------------------------------------------- direct execute
@@ -134,6 +136,7 @@ def test_agent_loop_pauses_on_ask_and_resumes_after_approve_across_restart(tmp_p
         database_url=f"sqlite:///{(tmp_path / 'appr.db').as_posix()}",
         sandbox_dir=tmp_path / "sandbox",
         results_dir=tmp_path / "results",
+        api_keys="test-api-key",
     )
     target = tmp_path / "sandbox" / "notes.txt"
 
