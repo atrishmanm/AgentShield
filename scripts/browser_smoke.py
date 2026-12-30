@@ -6,7 +6,9 @@ Checks:
   1. /arena loads the saved summary and the attacker filter changes the table.
   2. /replay, /lineage, /forensics load saved forensic reports and the case selector works.
   3. v1 pages (/incidents, /policies, /lab, /settings) render without a client error.
-  4. A v1 tool call posted through the API appears on the Live Monitor page.
+  4. A v1 tool call posted through the API appears on the Live Monitor page (/monitor).
+
+"Try to hack it" is the home page (/); Task Runner is /run.
 """
 
 from __future__ import annotations
@@ -272,6 +274,9 @@ def main() -> int:
 
         # 3. v1 + onboarding/demo pages
         for path, marker in [
+            ("", "Try to hack it"),
+            ("run", "Task Runner"),
+            ("monitor", "Live Monitor"),
             ("start", "Step 1 · Check the shield"),
             ("demo", "Send a command to the virtual system"),
             ("incidents", "Incidents"),
@@ -279,9 +284,10 @@ def main() -> int:
             ("lab", "ModelGuard"),
             ("settings", "Settings"),
         ]:
-            ok = goto(f"{ui_base}/{path}", marker)
+            url = f"{ui_base}/{path}" if path else f"{ui_base}/"
+            ok = goto(url, marker)
             bad = ws.evaluate("document.body.innerText.includes('Application error')")
-            checks.append((f"{path} renders", ok and not bad, "client error" if bad else ""))
+            checks.append((f"{path or 'home (Try to hack it)'} renders", ok and not bad, "client error" if bad else ""))
 
         # 4. v1 API call appears on Live Monitor
         call = http_json(
@@ -293,7 +299,7 @@ def main() -> int:
             },
         )
         checks.append(("v1 tool-call API responds", call.get("action") == "allow", str(call.get("action"))))
-        ok = goto(f"{ui_base}/", "Live Monitor")
+        ok = goto(f"{ui_base}/monitor", "Live Monitor")
         ok2 = wait_for(ws, "document.body.innerText.includes('send_email') && document.body.innerText.includes('Smoke')", 8.0)
         checks.append(("live monitor shows API event", ok and ok2, ""))
     finally:

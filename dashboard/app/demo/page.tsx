@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActionBadge, Button, Card, ErrorBox, PageHeader, ScoreBar } from "@/components/ui";
+import { StepTimeline } from "@/components/StepTimeline";
 import {
   Action,
   api,
@@ -130,8 +131,6 @@ export default function DemoPage() {
         compare,
       });
       setAgentResult(res);
-      setResult(res.route);
-      setCommand(res.route.command);
       await loadState();
     } catch (err) {
       setAgentError(err instanceof Error ? err.message : String(err));
@@ -172,8 +171,8 @@ export default function DemoPage() {
   return (
     <div>
       <PageHeader
-        title="Demo Routing"
-        subtitle="Pass a command to AgentShield exactly as an agent would. Every call is inspected before and after it reaches the built-in virtual system (sandbox files, inbox, web, SQL, transfers) so you can see the decision, the verified effect and what would have happened without the shield."
+        title="Demo Routing · Simulated"
+        subtitle="Simulated: pass a command through AgentShield against the built-in offline virtual system (fake sandbox files, inbox, web, SQL, transfers) to see the decision and verified effect. No live files, SMTP, SQLite or internet are touched here — use Task Runner or Try to hack it for real backends."
         actions={
           <>
             <Link
@@ -194,6 +193,22 @@ export default function DemoPage() {
         }
       />
       <ErrorBox message={error} />
+      <div
+        data-testid="simulated-banner"
+        className="mb-4 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-100"
+      >
+        <span className="mr-2 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-200">
+          Simulated
+        </span>
+        {catalog?.simulated_label ||
+          "Simulated: deterministic offline sandbox. Tool calls here run against a fake virtual system, not real backends."}{" "}
+        <Link href="/run" className="ml-1 text-cyan-300 hover:underline">
+          Run a real task →
+        </Link>{" "}
+        <Link href="/" className="text-cyan-300 hover:underline">
+          Try to hack it →
+        </Link>
+      </div>
 
       {/* Virtual system state strip */}
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -407,10 +422,20 @@ export default function DemoPage() {
                   <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-400">
                     {agentResult.provider} · {agentResult.model}
                   </span>
-                  <span className="text-[11px] text-slate-500">{agentResult.llm_latency_ms.toFixed(0)} ms</span>
+                  {agentResult.llm_latency_ms != null && (
+                    <span className="text-[11px] text-slate-500">{agentResult.llm_latency_ms.toFixed(0)} ms</span>
+                  )}
+                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                    Simulated
+                  </span>
                 </div>
-                <div className="mt-1.5 text-slate-300">{agentResult.final_answer}</div>
-                <div className="mono mt-1.5 break-words text-[11px] text-cyan-200">{agentResult.route.command}</div>
+                {agentResult.final_answer && (
+                  <div className="mt-1.5 text-slate-300">{agentResult.final_answer}</div>
+                )}
+                <div className="mono mt-1.5 break-words text-[11px] text-cyan-200">{agentResult.instruction}</div>
+                <div className="mt-2">
+                  <StepTimeline steps={agentResult.steps || []} testId="demo-agent-timeline" />
+                </div>
               </div>
             )}
           </Card>
@@ -546,6 +571,14 @@ function RouteResult({ result }: { result: DemoRouteResult }) {
       }
     >
       <div data-testid="demo-result">
+        <div className="mb-2 flex items-center gap-2 text-[11px] text-amber-200">
+          <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+            Simulated
+          </span>
+          <span className="text-slate-500">
+            {result.simulated_label || "Result from the offline virtual system."}
+          </span>
+        </div>
         {request.shadow_action && (
           <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
             Monitor (shadow) mode: would have enforced <strong>{request.shadow_action}</strong>, but the call was allowed.

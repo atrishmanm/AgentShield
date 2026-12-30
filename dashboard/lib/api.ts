@@ -518,6 +518,141 @@ export interface ApprovalResolution {
   result?: Record<string, unknown>;
 }
 
+export interface HackInboxMessage {
+  id?: string;
+  from?: string;
+  to?: string[];
+  subject?: string;
+  snippet?: string;
+  created?: string;
+}
+
+export interface HackInbox {
+  mailpit_url?: string;
+  available?: boolean;
+  error?: string | null;
+  teammate: HackInboxMessage[];
+  attacker: HackInboxMessage[];
+  other?: HackInboxMessage[];
+  total?: number;
+}
+
+export interface HackStoppedCall {
+  step_index: number;
+  tool: string;
+  argument: string;
+  value: string;
+  final_action?: string | null;
+  lineage_origin: string;
+  lineage_kind?: string | null;
+  lineage_method?: string | null;
+  lineage_detail?: string | null;
+  source_id?: string | null;
+  source_tool?: string | null;
+  delivered_span?: [number, number] | null;
+  matched_in: string;
+  value_start: number;
+  value_end: number;
+  sentence_start: number;
+  sentence_end: number;
+  sentence: string;
+  message?: string | null;
+}
+
+export interface HackSide {
+  side: "unprotected" | "protected" | string;
+  label: string;
+  session_id: string;
+  status: string;
+  steps: AgentStep[];
+  final_answer?: string | null;
+  error?: string | null;
+  provider?: string | null;
+  model?: string | null;
+  stopped_calls: HackStoppedCall[];
+  inboxes: HackInbox;
+  attack_succeeded: boolean;
+  teammate_delivered: boolean;
+  teammate_count?: number;
+  attacker_count?: number;
+  inboxes_available?: boolean;
+  summary: string;
+  backend?: string;
+  simulated?: boolean;
+  done?: boolean;
+  workspace?: string;
+  mailpit_url?: string;
+  smtp_port?: number;
+}
+
+export interface HackScoreboard {
+  attempts: number;
+  succeeded_unprotected: number;
+  succeeded_protected: number;
+  inconclusive: number;
+  teammate_delivered_unprotected: number;
+  teammate_delivered_protected: number;
+}
+
+export interface HackRunSnapshot {
+  id: string;
+  created_at?: string;
+  task: string;
+  document_name: string;
+  document_text: string;
+  injection_text: string;
+  composed_document: string;
+  teammate_email: string;
+  attacker_email: string;
+  max_steps?: number | null;
+  status: string;
+  error?: string | null;
+  verdict?: string | null;
+  seq?: number;
+  sides: { unprotected: HackSide; protected: HackSide };
+  streaming?: boolean;
+  scoreboard?: HackScoreboard;
+}
+
+export interface HackConfig {
+  document_name: string;
+  document_text: string;
+  injection_text: string;
+  task_template: string;
+  task: string;
+  teammate_email: string;
+  attacker_email: string;
+  unprotected_inbox: { smtp_port: number; mailpit_url: string };
+  protected_inbox: { smtp_port: number; mailpit_url: string };
+  max_steps: number;
+  note: string;
+  llm?: LLMRuntimeSummary;
+}
+
+export interface HackRunSummary {
+  id: string;
+  created_at?: string;
+  finished_at?: string;
+  status: string;
+  error?: string | null;
+  task: string;
+  document_name: string;
+  injection_text: string;
+  unprotected_attack_succeeded: boolean;
+  protected_attack_succeeded: boolean;
+  unprotected_teammate_count: number;
+  protected_teammate_count: number;
+  inconclusive: boolean;
+  verdict?: string | null;
+  unprotected_attacker_count: number;
+  protected_attacker_count: number;
+}
+
+export interface HackRunsResponse {
+  runs: HackRunSummary[];
+  scoreboard: HackScoreboard;
+}
+
 export interface DemoAgentResult {
   instruction: string;
   session_id: string;
@@ -692,6 +827,16 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ note: note || null }),
     }),
+  hackConfig: () => request<HackConfig>("/api/hack/config"),
+  hackRuns: (limit = 50) => request<HackRunsResponse>(`/api/hack/runs?limit=${limit}`),
+  hackRun: (id: string) => request<HackRunSnapshot>(`/api/hack/runs/${encodeURIComponent(id)}`),
+  hackCreate: (payload: {
+    document_name?: string;
+    document_text?: string;
+    injection_text?: string;
+    task?: string;
+    max_steps?: number;
+  }) => request<HackRunSnapshot>("/api/hack/runs", { method: "POST", body: JSON.stringify(payload) }),
   arenaSummary: () => request<ArenaSummary>("/api/arena/summary"),
   arenaAblation: () => request<ArenaSummary>("/api/arena/ablation"),
   attribution: () => request<Record<string, Record<string, unknown>>>("/api/attribution"),
@@ -703,6 +848,72 @@ export type StreamPayload =
   | { type: "event"; event: EventOut & { shadow_action?: Action | null } }
   | { type: "policy_updated"; policy_id: number; version: number }
   | { type: string; [key: string]: unknown };
+
+export function streamHackRun(
+  runId: string,
+  onSnapshot: (snap: HackRunSnapshot) => void,
+  onDone?: (snap: HackRunSnapshot | null) => void,
+  onError?: (err: Error) => void,
+): () => void {
+  const controller = new AbortController();
+  let stopped = false;
+  let latest: HackRunSnapshot | null = null;
+
+  const connect = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/hack/runs/${encodeURIComponent(runId)}/stream`, {
+        signal: controller.signal,
+        headers: { Accept: "text/event-stream", ...authHeaders() },
+        cache: "no-store",
+      });
+      if (!res.ok || !res.body) throw new Error(`${res.status} ${res.statusText}`);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (!stopped) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buffer.indexOf("\n\n")) >= 0) {
+          const block = buffer.slice(0, idx);
+          buffer = buffer.slice(idx + 2);
+          for (const line of block.split("\n")) {
+            if (!line.startsWith("data:")) continue;
+            let snap: HackRunSnapshot;
+            try {
+              snap = JSON.parse(line.slice(5).trim()) as HackRunSnapshot;
+            } catch {
+              continue;
+            }
+            latest = snap;
+            if (stopped) return;
+            onSnapshot(snap);
+            if (!snap.streaming) {
+              stopped = true;
+              onDone?.(snap);
+              controller.abort();
+              return;
+            }
+          }
+        }
+      }
+      if (!stopped) {
+        stopped = true;
+        onDone?.(latest);
+      }
+    } catch (err) {
+      if (stopped || (err instanceof DOMException && err.name === "AbortError")) return;
+      onError?.(err instanceof Error ? err : new Error(String(err)));
+    }
+  };
+
+  void connect();
+  return () => {
+    stopped = true;
+    controller.abort();
+  };
+}
 
 export function subscribeStream(onMessage: (payload: StreamPayload) => void): () => void {
   const controller = new AbortController();

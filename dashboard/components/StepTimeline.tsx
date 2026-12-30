@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import clsx from "clsx";
+import { ReactNode } from "react";
 import { ActionBadge } from "@/components/ui";
 import { AgentStep } from "@/lib/api";
 
@@ -28,7 +29,15 @@ function plainActionLabel(step: AgentStep): string {
   return (step.final_action || "").toString();
 }
 
-export function StepTimeline({ steps, testId = "step-timeline" }: { steps: AgentStep[]; testId?: string }) {
+export function StepTimeline({
+  steps,
+  testId = "step-timeline",
+  renderExtra,
+}: {
+  steps: AgentStep[];
+  testId?: string;
+  renderExtra?: (step: AgentStep) => ReactNode;
+}) {
   if (!steps.length) {
     return (
       <div
@@ -199,6 +208,7 @@ export function StepTimeline({ steps, testId = "step-timeline" }: { steps: Agent
                 )}
               </div>
             </details>
+            {renderExtra?.(step)}
           </li>
         );
       })}

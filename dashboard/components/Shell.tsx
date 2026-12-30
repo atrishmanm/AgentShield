@@ -6,19 +6,43 @@ import clsx from "clsx";
 import { ReactNode, useEffect, useState } from "react";
 import { api, Health } from "@/lib/api";
 
-const NAV = [
-  { href: "/start", label: "Get Started", icon: "➜" },
-  { href: "/", label: "Live Monitor", icon: "◉" },
-  { href: "/demo", label: "Demo Routing", icon: "⇄" },
-  { href: "/arena", label: "Arena", icon: "◫" },
-  { href: "/replay", label: "Replay Theater", icon: "▷" },
-  { href: "/lineage", label: "Lineage View", icon: "◈" },
-  { href: "/forensics", label: "Forensics", icon: "⌕" },
-  { href: "/incidents", label: "Incidents", icon: "⚑" },
-  { href: "/policies", label: "Policy Lab", icon: "☰" },
-  { href: "/lab", label: "ModelGuard Lab", icon: "⚗" },
-  { href: "/settings", label: "Settings", icon: "⚙" },
+const NAV_GROUPS = [
+  {
+    label: "Run",
+    items: [
+      { href: "/", label: "Try to hack it", icon: "⚔" },
+      { href: "/run", label: "Task Runner", icon: "▶" },
+      { href: "/monitor", label: "Live Monitor", icon: "◉" },
+    ],
+  },
+  {
+    label: "Investigate",
+    items: [
+      { href: "/incidents", label: "Incidents", icon: "⚑" },
+      { href: "/lineage", label: "Lineage View", icon: "◈" },
+      { href: "/forensics", label: "Forensics", icon: "⌕" },
+      { href: "/replay", label: "Replay Theater", icon: "▷" },
+    ],
+  },
+  {
+    label: "Evaluate",
+    items: [
+      { href: "/arena", label: "Arena", icon: "◫" },
+      { href: "/lab", label: "ModelGuard Lab", icon: "⚗" },
+      { href: "/demo", label: "Demo Routing · Simulated", icon: "⇄" },
+    ],
+  },
+  {
+    label: "Configure",
+    items: [
+      { href: "/start", label: "Get Started", icon: "➜" },
+      { href: "/policies", label: "Policy Lab", icon: "☰" },
+      { href: "/settings", label: "Settings", icon: "⚙" },
+    ],
+  },
 ];
+
+const NAV = NAV_GROUPS.flatMap((group) => group.items);
 
 export default function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -59,25 +83,37 @@ export default function Shell({ children }: { children: ReactNode }) {
               <div className="text-[11px] uppercase tracking-widest text-slate-500">ModelGuard Console</div>
             </div>
           </Link>
-          <nav className="flex flex-col gap-1">
-            {NAV.map((item) => {
-              const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={clsx(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition",
-                    active
-                      ? "bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-500/30"
-                      : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-100",
-                  )}
-                >
-                  <span className="w-4 text-center text-xs">{item.icon}</span>
-                  {item.label}
-                </Link>
-              );
-            })}
+          <nav className="flex flex-col gap-4">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.label}>
+                <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-600">
+                  {group.label}
+                </div>
+                <div className="flex flex-col gap-1">
+                  {group.items.map((item) => {
+                    const active =
+                      item.href === "/"
+                        ? pathname === "/"
+                        : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={clsx(
+                          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition",
+                          active
+                            ? "bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-500/30"
+                            : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-100",
+                        )}
+                      >
+                        <span className="w-4 text-center text-xs">{item.icon}</span>
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
           <div className="mt-auto rounded-xl border border-slate-800 p-3 text-xs">
             <div className="mb-1 flex items-center gap-2">

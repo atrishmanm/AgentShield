@@ -103,7 +103,7 @@ export default function GetStartedPage() {
     <div>
       <PageHeader
         title="Get Started"
-        subtitle="Connect your agent to AgentShield in four steps: check the shield, link your agent, route a test call, then watch decisions live."
+        subtitle="Connect your agent to AgentShield in four steps: check the shield, link your agent, route a test call, then watch decisions live. The built-in test calls use the offline simulated virtual system; live tasks run real backends."
         actions={
           <Link
             href="/demo"
@@ -268,8 +268,17 @@ export default function GetStartedPage() {
       <Card
         className="mb-4"
         title="Step 3 · Test the route"
-        subtitle="Send a real call through AgentShield to the built-in virtual system and verify the outcome."
+        subtitle="Send a call through AgentShield to the built-in simulated virtual system and verify the outcome. For live workspace, SMTP, SQLite or HTTP backends use Task Runner or Try to hack it."
       >
+        <div
+          data-testid="simulated-banner"
+          className="mb-3 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-100"
+        >
+          <span className="mr-2 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-200">
+            Simulated
+          </span>
+          Test calls below run against a fake offline virtual system (fake files and inbox), not real backends.
+        </div>
         <div className="grid gap-3 lg:grid-cols-2">
           {(Object.keys(TEST_COMMANDS) as TestKind[]).map((kind) => (
             <div key={kind} className="rounded-lg border border-slate-800 px-3 py-3">
@@ -315,10 +324,10 @@ export default function GetStartedPage() {
         subtitle="Point your real agent at the base URL above, then watch, investigate and export."
       >
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <NextLink href="/" title="Live Monitor" detail="Real-time stream of every inspected request and response." />
+          <NextLink href="/monitor" title="Live Monitor" detail="Real-time stream of every inspected request and response." />
           <NextLink href="/incidents" title="Incidents" detail="Blocked / asked events with full layer breakdown and export." />
           <NextLink href="/policies" title="Policy Lab" detail="Edit YAML policy and replay it against recorded incidents." />
-          <NextLink href="/demo" title="Demo Routing" detail="Drive the virtual system with commands and auto-verify." />
+          <NextLink href="/demo" title="Demo Routing · Simulated" detail="Drive the offline simulated virtual system with commands and auto-verify." />
         </div>
       </Card>
     </div>

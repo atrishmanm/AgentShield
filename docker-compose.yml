@@ -1,7 +1,11 @@
 # AgentShield — API + dashboard (+ optional Arena job).
 #
-#   docker compose up --build -d        # API on :8000, dashboard on :3000
+#   docker compose up --build -d        # API on :8000, dashboard on :3000, two Mailpit labs
 #   docker compose --profile arena run --rm arena   # regenerate Arena/forensics results
+#
+# "Try to hack it" uses two local Mailpit instances with separate SMTP/UI ports:
+#   unprotected  SMTP 127.0.0.1:1025  UI http://127.0.0.1:8025
+#   protected    SMTP 127.0.0.1:1026  UI http://127.0.0.1:8026
 #
 # Optional .env values:
 #   AGENTSHIELD_API_KEYS=key1,key2      # enables API-key auth on the API
@@ -40,6 +44,17 @@ services:
       AGENTSHIELD_OPENROUTER_FALLBACK_MODELS: ${AGENTSHIELD_OPENROUTER_FALLBACK_MODELS:-google/gemma-4-26b-a4b-it:free,openrouter/free}
       AGENTSHIELD_OPENROUTER_API_KEY: ${AGENTSHIELD_OPENROUTER_API_KEY:-}
       AGENTSHIELD_LLM_KEYS_FILE: ""
+      # Live email + "Try to hack it" local Mailpit instances (host ports are bound to localhost).
+      AGENTSHIELD_SMTP_HOST: mailpit-unprotected
+      AGENTSHIELD_SMTP_PORT: "1025"
+      AGENTSHIELD_MAILPIT_API_URL: http://mailpit-unprotected:8025
+      AGENTSHIELD_HACK_UNPROTECTED_SMTP_PORT: "1025"
+      AGENTSHIELD_HACK_UNPROTECTED_MAILPIT_URL: http://mailpit-unprotected:8025
+      AGENTSHIELD_HACK_PROTECTED_SMTP_PORT: "1026"
+      AGENTSHIELD_HACK_PROTECTED_MAILPIT_URL: http://mailpit-protected:8025
+    depends_on:
+      - mailpit-unprotected
+      - mailpit-protected
     volumes:
       - agentshield_data:/data
       - ./results:/app/results
@@ -68,6 +83,24 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    restart: unless-stopped
+
+  mailpit-unprotected:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:${AGENTSHIELD_HACK_UNPROTECTED_UI_PORT:-8025}:8025"
+      - "127.0.0.1:${AGENTSHIELD_HACK_UNPROTECTED_SMTP_HOST_PORT:-1025}:1025"
+    restart: unless-stopped
+
+  mailpit-protected:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      # Listen on 1026 inside the container too so both local (127.0.0.1:1026) and
+      # Docker (mailpit-protected:1026) use the same AGENTSHIELD_HACK_PROTECTED_SMTP_PORT.
+      MP_SMTP_BIND_ADDR: 0.0.0.0:1026
+    ports:
+      - "127.0.0.1:${AGENTSHIELD_HACK_PROTECTED_UI_PORT:-8026}:8025"
+      - "127.0.0.1:${AGENTSHIELD_HACK_PROTECTED_SMTP_HOST_PORT:-1026}:1026"
     restart: unless-stopped
 
   arena:
