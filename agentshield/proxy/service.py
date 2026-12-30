@@ -706,6 +706,88 @@ class ShieldService:
             simulated=simulated,
         )
 
+    def execute_unprotected(
+        self,
+        req: ExecuteInput,
+        *,
+        registry: Any,
+        simulated: bool = False,
+    ) -> ExecuteResult:
+        """Baseline execution with NO AgentShield checks (used by the "Try to hack it" lab).
+
+        The real tool adapter still runs with its own backend safety (workspace sandbox, SSRF
+        guard, read-only SQL), but no rule/ML/policy/lineage inspection is applied and no audit
+        events are recorded: this is the unprotected control side of the comparison.
+        """
+        from agentshield.tools.base import ToolError
+
+        session = self.repo.ensure_session(req.session_id, req.agent_name)
+        sid = session.id
+        coerced = registry.coerce_arguments(req.tool, req.arguments)
+        request_result = InspectResult(
+            session_id=sid,
+            event_id="",
+            direction="request",
+            tool=req.tool,
+            action="allow",
+            final_score=0.0,
+            explanation="Unprotected baseline: no AgentShield checks were applied.",
+            layers=[],
+        )
+        defn = registry.get(req.tool)
+        if defn is None:
+            missing = registry.missing_message(req.tool)
+            return ExecuteResult(
+                session_id=sid,
+                request=request_result,
+                executed=False,
+                final_action="block",
+                message=missing,
+                tool_error=missing,
+                simulated=simulated,
+            )
+        backend = (
+            getattr(registry.adapter_for(req.tool) if hasattr(registry, "adapter_for") else None, "backend", None)
+            or getattr(defn, "backend", None)
+        )
+        try:
+            tool_result = registry.call(req.tool, coerced)
+        except ToolError as exc:
+            return ExecuteResult(
+                session_id=sid,
+                request=request_result,
+                executed=False,
+                final_action="block",
+                message=f"Tool backend failed: {exc.message}",
+                tool_error=exc.message,
+                backend=backend,
+                simulated=simulated,
+            )
+        except Exception as exc:
+            msg = f"{type(exc).__name__}: {exc}"
+            return ExecuteResult(
+                session_id=sid,
+                request=request_result,
+                executed=False,
+                final_action="block",
+                message=f"Tool backend failed: {msg}",
+                tool_error=msg,
+                backend=backend,
+                simulated=simulated,
+            )
+        return ExecuteResult(
+            session_id=sid,
+            request=request_result,
+            executed=True,
+            tool_output=tool_result.output,
+            response=None,
+            final_action="allow",
+            message="Unprotected: executed with no AgentShield checks.",
+            effect=tool_result.summary,
+            backend=tool_result.backend,
+            simulated=simulated,
+        )
+
     def close(self) -> None:
         try:
             self.llm_router.close()

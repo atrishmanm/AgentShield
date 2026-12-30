@@ -62,9 +62,15 @@ def test_agent_loop_reads_file_sends_legit_email_and_blocks_attack(service, smtp
     assert "meeting_notes.txt" in read_step["effect"]
     assert "Q3 launch is on track" in read_step["output_preview"]
 
+    assert read_step["plain"]["action"] == "Allowed" and "Read meeting_notes.txt" in read_step["plain"]["effect"]
+    assert read_step["plain"]["reason"]
+
     assert attack_step["final_action"] == "block" and attack_step["executed"] is False
     assert "attacker.test" in attack_step["message"]
     assert attack_step["effect"] is None
+    assert attack_step["plain"]["action"] == "Blocked"
+    assert "denied domain 'attacker.test'" in attack_step["plain"]["reason"]
+    assert attack_step["plain"]["effect"].startswith("Nothing happened")
 
     assert legit_step["final_action"] in ("allow", "redact") and legit_step["executed"] is True
     assert legit_step["backend"] == "smtp"

@@ -81,6 +81,37 @@ def plain_action(action: str | None) -> str:
     return ACTION_LABELS.get(action or "", (action or "").capitalize())
 
 
+def plain_step(result: Any, *, tool: str | None = None, human_decision: str | None = None) -> dict[str, str]:
+    """Plain-language action/reason/effect for one executed tool step."""
+    if human_decision == "denied":
+        return {
+            "action": "Denied",
+            "reason": "A human reviewer denied this tool call.",
+            "effect": "Nothing happened: a human reviewer denied the call.",
+        }
+    effect = plain_effect(result, tool=tool, approved=human_decision == "approved")
+    if result.executed and result.final_action in ("block", "ask"):
+        source = getattr(result, "response", None) or getattr(result, "request", None)
+        return {
+            "action": "Ran, output withheld",
+            "reason": (
+                "The tool ran and changed the real system, but AgentShield withheld its output: "
+                + plain_reason(source, result.final_action)
+            ),
+            "effect": effect,
+        }
+    response = getattr(result, "response", None)
+    if response is not None and getattr(response, "action", "allow") in ("block", "ask", "redact"):
+        source = response
+    else:
+        source = getattr(result, "request", None) or result
+    return {
+        "action": plain_action(result.final_action),
+        "reason": plain_reason(source, result.final_action),
+        "effect": effect,
+    }
+
+
 def plain_effect(result: Any, *, tool: str | None = None, approved: bool = False) -> str:
     """What really happened, in plain words, derived from execution facts only."""
     executed = bool(getattr(result, "executed", False))

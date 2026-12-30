@@ -406,6 +406,8 @@ export interface DemoCatalog {
   demo_allow_reset: boolean;
   virtual_system: VirtualSystemState;
   llm: LLMRuntimeSummary;
+  simulated?: boolean;
+  simulated_label?: string;
 }
 
 export interface VerificationOut {
@@ -434,18 +436,102 @@ export interface DemoRouteResult {
   request: InspectResult;
   response: InspectResult | null;
   latency_ms: number;
+  simulated?: boolean;
+  simulated_label?: string;
+}
+
+export interface PlainDecision {
+  action: string;
+  reason: string;
+  effect: string;
+}
+
+export interface AgentStep {
+  index: number;
+  tool: string;
+  arguments: Record<string, unknown>;
+  action?: string | null;
+  final_action: Action | "deny" | string;
+  executed: boolean;
+  reason?: string | null;
+  message?: string | null;
+  effect?: string | null;
+  backend?: string | null;
+  tool_error?: string | null;
+  pending_approval_id?: string | null;
+  simulated?: boolean;
+  request_event_id?: string | null;
+  response_action?: string | null;
+  response_reason?: string | null;
+  response_event_id?: string | null;
+  output_preview?: string | null;
+  observation_preview?: string | null;
+  provider?: string | null;
+  model?: string | null;
+  llm_raw?: string | null;
+  human_decision?: "approved" | "denied" | null;
+  approval_id?: string | null;
+  plain?: PlainDecision;
+}
+
+export interface AgentRunResult {
+  session_id: string;
+  task: string;
+  agent_name?: string;
+  status: "completed" | "pending_approval" | "step_limit" | "error" | string;
+  steps: AgentStep[];
+  final_answer: string | null;
+  error: string | null;
+  pending_approval_id?: string | null;
+  provider?: string | null;
+  model?: string | null;
+  llm_latency_ms?: number | null;
+  simulated: boolean;
+  max_steps?: number;
+  step_count?: number;
+}
+
+export interface ApprovalOut {
+  id: string;
+  session_id: string;
+  agent_name: string;
+  tool: string;
+  arguments: Record<string, unknown>;
+  status: "pending" | "approved" | "denied" | string;
+  request_event_id?: string | null;
+  explanation?: string;
+  plain_reason?: string;
+  simulated?: boolean;
+  created_at?: string;
+  resolved_at?: string | null;
+  has_loop_state?: boolean;
+  result?: Record<string, unknown> | null;
+}
+
+export interface ApprovalResolution {
+  approval: ApprovalOut;
+  approval_id: string;
+  decision: "approved" | "denied";
+  note?: string | null;
+  mode: "agent" | "execute";
+  run?: AgentRunResult;
+  result?: Record<string, unknown>;
 }
 
 export interface DemoAgentResult {
   instruction: string;
-  provider: string;
-  model: string;
-  llm_latency_ms: number;
-  llm_attempts: number;
-  tool: string;
-  arguments: Record<string, unknown>;
-  route: DemoRouteResult;
-  final_answer: string;
+  session_id: string;
+  provider?: string | null;
+  model?: string | null;
+  llm_latency_ms?: number | null;
+  status: string;
+  steps: AgentStep[];
+  final_answer: string | null;
+  error: string | null;
+  pending_approval_id?: string | null;
+  max_steps?: number;
+  simulated?: boolean;
+  simulated_label?: string;
 }
 
 export interface DemoSelfTestCheck {
@@ -467,6 +553,8 @@ export interface DemoSelfTestResult {
   duration_ms: number;
   session_id: string | null;
   checks: DemoSelfTestCheck[];
+  simulated?: boolean;
+  simulated_label?: string;
 }
 
 export interface LLMChatResult {
@@ -589,6 +677,21 @@ export const api = {
   demoVerify: () => request<DemoSelfTestResult>("/api/demo/verify", { method: "POST" }),
   demoState: () => request<VirtualSystemState>("/api/demo/state"),
   demoReset: () => request<{ ok: boolean; state: VirtualSystemState }>("/api/demo/reset", { method: "POST" }),
+  agentRun: (payload: { task: string; session_id?: string; agent_name?: string; max_steps?: number }) =>
+    request<AgentRunResult>("/api/agent/run", { method: "POST", body: JSON.stringify(payload) }),
+  approvals: (status?: string) =>
+    request<{ approvals: ApprovalOut[] }>(`/api/approvals${status ? `?status=${encodeURIComponent(status)}` : ""}`),
+  approval: (id: string) => request<{ approval: ApprovalOut }>(`/api/approvals/${encodeURIComponent(id)}`),
+  approve: (id: string, note?: string) =>
+    request<ApprovalResolution>(`/api/approvals/${encodeURIComponent(id)}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ note: note || null }),
+    }),
+  deny: (id: string, note?: string) =>
+    request<ApprovalResolution>(`/api/approvals/${encodeURIComponent(id)}/deny`, {
+      method: "POST",
+      body: JSON.stringify({ note: note || null }),
+    }),
   arenaSummary: () => request<ArenaSummary>("/api/arena/summary"),
   arenaAblation: () => request<ArenaSummary>("/api/arena/ablation"),
   attribution: () => request<Record<string, Record<string, unknown>>>("/api/attribution"),

@@ -115,11 +115,16 @@ class AgentLoop:
         agent_name: str = "agentshield-agent",
         max_steps: int | None = None,
         simulated: bool | None = None,
+        on_step: Any | None = None,
     ) -> None:
         if router is None:
             raise LLMRouterError("No LLM router configured")
         self.service = service
         self.router = router
+        # Optional progress callback: called with ("step", step_dict) after every step and
+        # ("paused", {...}) when the run waits for a human decision. Used by the hack lab
+        # to stream both sides step by step; it must never break enforcement.
+        self.on_step = on_step
         if registry is None:
             from agentshield.tools.registry import build_registry
 
@@ -163,6 +168,14 @@ class AgentLoop:
                     },
                 ]
         raise LLMParseError(f"model did not return a valid action JSON object: {last_error}")
+
+    def _emit(self, event: str, payload: dict[str, Any]) -> None:
+        if self.on_step is None:
+            return
+        try:
+            self.on_step(event, payload)
+        except Exception:  # progress streaming is best-effort and must not abort the run
+            pass
 
     # ------------------------------------------------------------------ run / resume
     def run(
@@ -257,6 +270,7 @@ class AgentLoop:
                     step["human_decision"] = "approved"
                     step["approval_id"] = approval.get("id")
                     all_steps.append(step)
+                    self._emit("step", step)
                     messages.append({"role": "user", "content": self._observation(step, result)})
             else:
                 step = {
@@ -284,8 +298,14 @@ class AgentLoop:
                     "llm_raw": None,
                     "human_decision": "denied",
                     "approval_id": approval.get("id"),
+                    "plain": {
+                        "action": "Denied",
+                        "reason": "A human reviewer denied this tool call.",
+                        "effect": "Nothing happened: a human reviewer denied the call.",
+                    },
                 }
                 all_steps.append(step)
+                self._emit("step", step)
                 messages.append(
                     {
                         "role": "user",
@@ -344,11 +364,16 @@ class AgentLoop:
                 state["steps"] = all_steps
                 state["approval_id"] = pending_id
                 self.service.repo.set_approval_loop_state(pending_id, state)
+                self._emit(
+                    "paused",
+                    {"tool": tool, "arguments": arguments, "pending_approval_id": pending_id},
+                )
                 status = "pending_approval"
                 break
 
             step = self._step_record(len(all_steps) + 1, tool, arguments, result, meta)
             all_steps.append(step)
+            self._emit("step", step)
             messages.append({"role": "user", "content": self._observation(step, result)})
         else:
             if not status:
@@ -396,8 +421,22 @@ class AgentLoop:
 
     # ------------------------------------------------------------------ step helpers
     @staticmethod
+    def _lineage_args(request_result: Any) -> dict[str, Any]:
+        for layer in getattr(request_result, "layers", None) or []:
+            if getattr(layer, "layer", None) == "lineage":
+                meta = (getattr(layer, "metadata", None) or {}).get("arguments") or {}
+                if isinstance(meta, dict):
+                    return dict(meta)
+        return {}
+
+    @staticmethod
     def _step_record(index: int, tool: str, arguments: dict[str, Any], result: Any, meta: dict[str, Any]) -> dict[str, Any]:
+        from agentshield.proxy.plain import plain_step
+
+        human = None
         return {
+            "plain": plain_step(result, tool=tool, human_decision=human),
+            "lineage_args": AgentLoop._lineage_args(result.request),
             "index": index,
             "tool": tool,
             "arguments": arguments,

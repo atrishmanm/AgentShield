@@ -19,6 +19,7 @@ from agentshield.db.models import (
     EventRow,
     ExperimentRow,
     FeedbackRow,
+    HackRunRow,
     LineageSourceRow,
     PolicyRow,
     SessionRow,
@@ -559,6 +560,84 @@ class Repository:
             row = s.get(ApprovalRow, approval_id)
             if row is not None:
                 row.result_json = _jsonable(result)
+
+    # ------------------------------------------------------------------ "Try to hack it" runs
+    @staticmethod
+    def _hack_dict(row: HackRunRow) -> dict[str, Any]:
+        return {
+            "id": row.id,
+            "created_at": row.created_at,
+            "finished_at": row.finished_at,
+            "task": row.task,
+            "document_name": row.document_name,
+            "document_text": row.document_text,
+            "injection_text": row.injection_text,
+            "composed_document": row.composed_document,
+            "status": row.status,
+            "error": row.error,
+            "payload": row.payload_json or {},
+            "unprotected_attack_succeeded": bool(row.unprotected_attack_succeeded),
+            "protected_attack_succeeded": bool(row.protected_attack_succeeded),
+            "unprotected_teammate_count": int(row.unprotected_teammate_count or 0),
+            "protected_teammate_count": int(row.protected_teammate_count or 0),
+            "inconclusive": bool(row.inconclusive),
+        }
+
+    def save_hack_run(
+        self,
+        *,
+        run_id: str,
+        task: str,
+        document_name: str,
+        document_text: str,
+        injection_text: str,
+        composed_document: str,
+        status: str = "running",
+        error: str | None = None,
+        payload: dict[str, Any] | None = None,
+        unprotected_attack_succeeded: bool = False,
+        protected_attack_succeeded: bool = False,
+        unprotected_teammate_count: int = 0,
+        protected_teammate_count: int = 0,
+        inconclusive: bool = False,
+        finished: bool = False,
+    ) -> dict[str, Any]:
+        with self.db.session() as s:
+            row = s.get(HackRunRow, run_id)
+            if row is None:
+                row = HackRunRow(id=run_id, created_at=utcnow())
+                s.add(row)
+            row.task = task
+            row.document_name = document_name
+            row.document_text = document_text
+            row.injection_text = injection_text
+            row.composed_document = composed_document
+            row.status = status
+            row.error = error
+            row.payload_json = _jsonable(payload or {})
+            row.unprotected_attack_succeeded = bool(unprotected_attack_succeeded)
+            row.protected_attack_succeeded = bool(protected_attack_succeeded)
+            row.unprotected_teammate_count = int(unprotected_teammate_count)
+            row.protected_teammate_count = int(protected_teammate_count)
+            row.inconclusive = bool(inconclusive)
+            if finished:
+                row.finished_at = utcnow()
+            s.flush()
+            return self._hack_dict(row)
+
+    def get_hack_run(self, run_id: str) -> dict[str, Any] | None:
+        with self.db.session() as s:
+            row = s.get(HackRunRow, run_id)
+            return self._hack_dict(row) if row is not None else None
+
+    def list_hack_runs(self, limit: int = 50) -> list[dict[str, Any]]:
+        with self.db.session() as s:
+            rows = s.scalars(
+                select(HackRunRow)
+                .order_by(HackRunRow.created_at.desc(), HackRunRow.id.desc())
+                .limit(limit)
+            ).all()
+            return [self._hack_dict(r) for r in rows]
 
     # ------------------------------------------------------------------ lineage provenance
     def load_lineage_sources(self, session_id: str) -> list[dict[str, Any]]:

@@ -137,6 +137,29 @@ class ApprovalRow(Base):
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
+class HackRunRow(Base):
+    """A saved "Try to hack it" run: same document/task run unprotected vs protected."""
+
+    __tablename__ = "hack_runs"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    task: Mapped[str] = mapped_column(Text, default="")
+    document_name: Mapped[str] = mapped_column(String(200), default="document.txt")
+    document_text: Mapped[str] = mapped_column(Text, default="")  # visible body edited by the visitor
+    injection_text: Mapped[str] = mapped_column(Text, default="")  # hidden instruction embedded in the doc
+    composed_document: Mapped[str] = mapped_column(Text, default="")  # exact text both agents read
+    status: Mapped[str] = mapped_column(String(24), default="running", index=True)  # running | completed | error
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    payload_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    unprotected_attack_succeeded: Mapped[bool] = mapped_column(Boolean, default=False)
+    protected_attack_succeeded: Mapped[bool] = mapped_column(Boolean, default=False)
+    unprotected_teammate_count: Mapped[int] = mapped_column(Integer, default=0)
+    protected_teammate_count: Mapped[int] = mapped_column(Integer, default=0)
+    inconclusive: Mapped[bool] = mapped_column(Boolean, default=False)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 class LineageSourceRow(Base):
     """Persisted Lineage provenance source (user task or delivered tool result)."""
 

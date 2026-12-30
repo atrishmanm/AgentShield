@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import email
+import json
+import re
 import socketserver
 import threading
+from datetime import datetime, timezone
 from email.message import Message
 from email.policy import default as default_policy
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
+from urllib.parse import parse_qs, unquote, urlparse
 
 
 class _Handler(socketserver.StreamRequestHandler):
@@ -66,6 +71,7 @@ class _Handler(socketserver.StreamRequestHandler):
                         "message_id": str(parsed.get("Message-ID", "")),
                         "body": body,
                         "raw": raw_msg.decode("utf-8", errors="replace"),
+                        "created": datetime.now(timezone.utc).isoformat(),
                     }
                 )
                 self._send("250 OK queued")
@@ -105,3 +111,129 @@ class SMTPSink(socketserver.ThreadingTCPServer):
     def close(self) -> None:
         self.shutdown()
         self.server_close()
+
+
+class _MailpitHandler(BaseHTTPRequestHandler):
+    """Minimal Mailpit-compatible HTTP API over an SMTPSink (real SMTP + real HTTP)."""
+
+    server: "_MailpitHTTPServer"
+
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib signature
+        return None
+
+    def _json(self, status: int, payload: dict[str, Any]) -> None:
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    @staticmethod
+    def _msg_id(msg: dict[str, Any], index: int) -> str:
+        return str(msg.get("message_id") or f"msg-{index + 1}")
+
+    def _summary(self, msg: dict[str, Any], index: int) -> dict[str, Any]:
+        return {
+            "ID": self._msg_id(msg, index),
+            "MessageID": msg.get("message_id", ""),
+            "From": {"Name": "", "Address": msg.get("mail_from", "")},
+            "To": [{"Name": "", "Address": rcpt} for rcpt in msg.get("rcpts", [])],
+            "Subject": msg.get("subject", ""),
+            "Snippet": (msg.get("body") or "")[:160],
+            "Created": msg.get("created", ""),
+        }
+
+    def do_GET(self) -> None:  # noqa: N802 - stdlib name
+        sink = self.server.stub.sink
+        parsed = urlparse(self.path)
+        path = parsed.path
+        if path == "/api/v1/messages":
+            qs = parse_qs(parsed.query)
+            messages = list(sink.messages)
+            query = qs.get("query", [""])[0]
+            m = re.search(r'to:"([^"]+)"', query)
+            if m:
+                addr = m.group(1).lower()
+                messages = [x for x in messages if addr in [r.lower() for r in x.get("rcpts", [])]]
+            try:
+                limit = int(qs.get("limit", ["50"])[0])
+            except ValueError:
+                limit = 50
+            out = [self._summary(msg, i) for i, msg in enumerate(messages[:limit])]
+            self._json(200, {"total": len(sink.messages), "count": len(out), "messages": out})
+            return
+        if path.startswith("/api/v1/messages/"):
+            mid = unquote(path.rsplit("/", 1)[-1])
+            for i, msg in enumerate(list(sink.messages)):
+                if self._msg_id(msg, i) == mid:
+                    data = self._summary(msg, i)
+                    data["Text"] = msg.get("body", "")
+                    data["HTML"] = ""
+                    self._json(200, data)
+                    return
+            self._json(404, {"error": "message not found"})
+            return
+        self._json(404, {"error": "not found"})
+
+    def do_DELETE(self) -> None:  # noqa: N802 - stdlib name
+        sink = self.server.stub.sink
+        path = urlparse(self.path).path
+        if path == "/api/v1/messages":
+            with self.server.stub.lock:
+                n = len(sink.messages)
+                sink.messages.clear()
+            self._json(200, {"deleted": n})
+            return
+        if path.startswith("/api/v1/messages/"):
+            mid = unquote(path.rsplit("/", 1)[-1])
+            with self.server.stub.lock:
+                for i, msg in enumerate(list(sink.messages)):
+                    if self._msg_id(msg, i) == mid:
+                        sink.messages.remove(msg)
+                        self._json(200, {"deleted": 1})
+                        return
+            self._json(404, {"error": "message not found"})
+            return
+        self._json(404, {"error": "not found"})
+
+
+class _MailpitHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def __init__(self, stub: "MailpitStub") -> None:
+        super().__init__(("127.0.0.1", 0), _MailpitHandler)
+        self.stub = stub
+
+
+class MailpitStub:
+    """An in-process Mailpit stand-in: real SMTP sink + real HTTP API for tests and local E2E."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.sink = SMTPSink()
+        self.httpd = _MailpitHTTPServer(self)
+        self._thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self._thread.start()
+
+    @property
+    def port(self) -> int:
+        return self.sink.port
+
+    @property
+    def api_url(self) -> str:
+        return f"http://127.0.0.1:{self.httpd.server_address[1]}"
+
+    @property
+    def messages(self) -> list[dict[str, Any]]:
+        return self.sink.messages
+
+    def clear(self) -> None:
+        with self.lock:
+            self.sink.messages.clear()
+
+    def close(self) -> None:
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.sink.close()

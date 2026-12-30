@@ -96,6 +96,16 @@ class AgentRunInput(BaseModel):
     max_steps: int | None = Field(default=None, ge=1, le=20)
 
 
+class HackRunInput(BaseModel):
+    """Try to hack it: same document/task run unprotected vs protected."""
+
+    document_name: str | None = Field(default=None, max_length=120)
+    document_text: str | None = Field(default=None, max_length=20_000)
+    injection_text: str | None = Field(default=None, max_length=4_000)
+    task: str | None = Field(default=None, max_length=4000)
+    max_steps: int | None = Field(default=None, ge=1, le=16)
+
+
 class LLMChatInput(BaseModel):
     prompt: str = Field(min_length=1, max_length=8000)
     system: str | None = Field(default=None, max_length=4000)

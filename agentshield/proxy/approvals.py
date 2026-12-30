@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentshield.proxy.plain import plain_action, plain_effect, plain_reason
+
 
 
 class ApprovalNotFound(LookupError):
@@ -31,31 +31,10 @@ def _clean_run(run: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _deciding_result(result: Any) -> Any:
-    resp = getattr(result, "response", None)
-    if resp is not None and getattr(resp, "action", "allow") in ("block", "ask"):
-        return resp
-    return getattr(result, "request", None) or result
-
-
 def _plain_for_execute(result: Any, *, tool: str) -> dict[str, str]:
-    effect = plain_effect(result, tool=tool, approved=True)
-    if result.executed and result.final_action in ("block", "ask"):
-        source = result.response or result.request
-        return {
-            "action": "Ran, output withheld",
-            "reason": (
-                "The tool ran and changed the real system, but AgentShield withheld its output: "
-                + plain_reason(source, result.final_action)
-            ),
-            "effect": effect,
-        }
-    source = _deciding_result(result)
-    return {
-        "action": plain_action(result.final_action),
-        "reason": plain_reason(source, result.final_action),
-        "effect": effect,
-    }
+    from agentshield.proxy.plain import plain_step
+
+    return plain_step(result, tool=tool, human_decision="approved")
 
 
 def approve(svc: Any, approval_id: str, note: str | None = None) -> dict[str, Any]:

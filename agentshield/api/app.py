@@ -29,6 +29,7 @@ from agentshield.schemas import (
     ExecuteInput,
     ExecuteResult,
     FeedbackInput,
+    HackRunInput,
     IncidentDetail,
     InspectResult,
     LabRunInput,
@@ -95,6 +96,11 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
     def svc(request: Request) -> ShieldService:
         return request.app.state.service
 
+    from agentshield.hack.lab import HackLab
+
+    hack_lab = HackLab()
+    app.state.hack_lab = hack_lab
+
     # ------------------------------------------------------------------ health
     @app.get("/api/health")
     def health(request: Request) -> dict[str, Any]:
@@ -147,6 +153,68 @@ def create_app(settings: Settings | None = None, service: ShieldService | None =
         run.pop("system_prompt", None)
         run.pop("loop_state", None)
         return run
+
+    # ------------------------------------------------------------------ "Try to hack it" lab
+    @app.get("/api/hack/config")
+    def hack_config(request: Request) -> dict[str, Any]:
+        s = svc(request)
+        cfg = hack_lab.config(s.settings)
+        cfg["llm"] = s.llm_router.summary()
+        return cfg
+
+    @app.post("/api/hack/runs")
+    def hack_create(req: HackRunInput, request: Request) -> dict[str, Any]:
+        s = svc(request)
+        snap = hack_lab.start(
+            s,
+            document_name=req.document_name,
+            document_text=req.document_text,
+            injection_text=req.injection_text,
+            task=req.task,
+            max_steps=req.max_steps,
+        )
+        snap.pop("streaming", None)
+        return snap
+
+    @app.get("/api/hack/runs")
+    def hack_runs(request: Request, limit: int = 50) -> dict[str, Any]:
+        return hack_lab.list_runs(svc(request), limit=max(1, min(limit, 200)))
+
+    @app.get("/api/hack/runs/{run_id}")
+    def hack_run(run_id: str, request: Request) -> dict[str, Any]:
+        snap = hack_lab.snapshot(svc(request), run_id)
+        if snap is None:
+            raise HTTPException(status_code=404, detail=f"hack run '{run_id}' not found")
+        return snap
+
+    @app.get("/api/hack/runs/{run_id}/stream")
+    async def hack_stream(run_id: str, request: Request) -> StreamingResponse:
+        s = svc(request)
+        if hack_lab.snapshot(s, run_id) is None:
+            raise HTTPException(status_code=404, detail=f"hack run '{run_id}' not found")
+
+        async def events():
+            last_seq: int | None = None
+            while True:
+                if await request.is_disconnected():
+                    break
+                snap = hack_lab.snapshot(s, run_id)
+                if snap is None:
+                    yield "event: error\ndata: {\"detail\": \"run disappeared\"}\n\n"
+                    break
+                seq = snap.get("seq")
+                if seq != last_seq:
+                    last_seq = seq
+                    yield f"data: {json.dumps(snap, default=str)}\n\n"
+                if not snap.get("streaming"):
+                    break
+                await asyncio.sleep(0.25)
+
+        return StreamingResponse(
+            events(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
 
     # ------------------------------------------------------------------ approvals (ask -> Approve/Deny)
     @app.get("/api/approvals")
